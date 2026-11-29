@@ -19,6 +19,7 @@ attaches the admin JWT only to that prefix.
 """
 
 import threading
+import weakref
 from collections import defaultdict
 from datetime import date
 from io import BytesIO
@@ -27,6 +28,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy import func, text
+from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, joinedload
 
 from app import growth_summary_mock as gsm  # MOCK: summary-table demo values (removable)
@@ -102,12 +104,26 @@ _NUMERIC_ANSWERS_SQL = text("""
 """)
 
 
-# response id -> (edit stamp, metrics). A submitted response's weight and
-# length only change when the form is edited, which moves updated_at, so the
-# stamp alone keeps the cache honest. Per worker process; bounded.
-_METRICS_CACHE: Dict[int, Tuple[Any, Dict[str, Optional[float]]]] = {}
+# engine -> response id -> (edit stamp, metrics). A submitted response's weight
+# and length only change when the form is edited, which moves updated_at, so
+# the stamp keeps one database's entries honest. Per worker process; bounded.
+#
+# Kept per engine because a response id is only unique within one database:
+# the test suite builds a fresh SQLite file per test, each numbering its
+# responses from 1, and SQLite's created_at has whole-second resolution — two
+# tests in the same second shared (id, stamp), and the later one read the
+# earlier one's weights. Weakly keyed, so a discarded engine's entries go too.
+_MetricsCache = Dict[int, Tuple[Any, Dict[str, Optional[float]]]]
+_METRICS_CACHE: "weakref.WeakKeyDictionary[Engine, _MetricsCache]" = weakref.WeakKeyDictionary()
 _METRICS_CACHE_MAX = 250_000
 _METRICS_LOCK = threading.Lock()
+
+
+def _metrics_cache_for(db: Session) -> _MetricsCache:
+    """This database's cache (its engine's), created on first use."""
+    engine = db.get_bind().engine
+    with _METRICS_LOCK:
+        return _METRICS_CACHE.setdefault(engine, {})
 
 
 def _read_metrics(db: Session, response_ids: List[int]) -> Dict[int, Dict[str, Optional[float]]]:
@@ -150,10 +166,11 @@ def growth_metrics(db: Session, response_ids: List[int]) -> Dict[int, Dict[str, 
             .all()
         ):
             stamps[rid] = updated or created
+    cache = _metrics_cache_for(db)
     out: Dict[int, Dict[str, Optional[float]]] = {}
     missing: List[int] = []
     for rid in response_ids:
-        hit = _METRICS_CACHE.get(rid)
+        hit = cache.get(rid)
         if hit is not None and rid in stamps and hit[0] == stamps[rid]:
             out[rid] = hit[1]
         else:
@@ -162,11 +179,11 @@ def growth_metrics(db: Session, response_ids: List[int]) -> Dict[int, Dict[str, 
         fresh = _read_metrics(db, missing)
         out.update(fresh)
         with _METRICS_LOCK:
-            if len(_METRICS_CACHE) + len(fresh) > _METRICS_CACHE_MAX:
-                _METRICS_CACHE.clear()
+            if len(cache) + len(fresh) > _METRICS_CACHE_MAX:
+                cache.clear()
             for rid, metrics in fresh.items():
                 if rid in stamps:
-                    _METRICS_CACHE[rid] = (stamps[rid], metrics)
+                    cache[rid] = (stamps[rid], metrics)
     return out
 
 
