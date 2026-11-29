@@ -4,6 +4,8 @@ import { DateInput, Select } from '../ui';
 import { inputClasses } from '../ui/Input';
 import type { FlowMatrixNode, MatrixAnswer, MatrixColumn, MatrixRow } from '../../lib/flowTypes';
 import { numberFlagState } from '../../lib/numericField';
+import { quantityGap } from './flowRunner';
+import { cn } from '../../utils/cn';
 
 /**
  * Learner-facing render of a multi-dropdown matrix: rows (subjects) × columns
@@ -70,6 +72,7 @@ const Cell: React.FC<{
         <input
           type="text"
           inputMode="decimal"
+          autoComplete="off"
           value={value}
           disabled={disabled}
           onChange={e => onChange(e.target.value)}
@@ -108,10 +111,40 @@ const MatrixStepCard: React.FC<MatrixStepCardProps> = ({ node, rows, value, onCh
   };
 
   return (
-    <div className="overflow-x-auto">
-      {/* Below md the row-label column sticks so food names stay visible while
-          the serving/quantity columns scroll horizontally on a phone. */}
-      <table className="w-full min-w-[32rem] border-collapse text-sm [&_td:first-child]:max-md:sticky [&_td:first-child]:max-md:left-0 [&_td:first-child]:max-md:z-[1] [&_td:first-child]:max-md:bg-surface [&_th:first-child]:max-md:sticky [&_th:first-child]:max-md:left-0 [&_th:first-child]:max-md:z-[1]">
+    <>
+    {/* Phone: one card per food, its questions one under another — no sideways
+        scroll (review of 14 Nov 2026: "we can't expect them to rotate the
+        phone just for this section … one cup cooked whole beans will be one
+        page … below that three questions will come with the drop downs"). */}
+    <div className="flex flex-col gap-3 md:hidden">
+      {rows.map(row => {
+        const rowZeroed = zeroCol ? isZero(value[row.id]?.[zeroCol.id]) : false;
+        const gap = quantityGap(columns, value[row.id]);
+        return (
+          <div key={row.id} className={cn('rounded-lg border-2 bg-surface p-3.5', gap ? 'border-error-500' : 'border-border')}>
+            <p className="font-display text-base font-semibold text-ink">{row.label}</p>
+            {row.unit && <p className="text-xs text-ink-muted">{node.unitLabel || t('runner.standardServingUnit')}: {row.unit}</p>}
+            {row.helpText && <p className="text-xs text-ink-muted">{row.helpText}</p>}
+            <div className="mt-3 flex flex-col gap-3">
+              {columns.map(col => (
+                <label key={col.id} className="flex flex-col gap-1 text-sm font-medium text-ink">
+                  <span>{col.label}{col.required && <span className="ml-0.5 text-error-600">*</span>}</span>
+                  <Cell
+                    col={col}
+                    value={value[row.id]?.[col.id] ?? ''}
+                    disabled={rowZeroed && !col.zeroesRow && col.type !== 'text'}
+                    onChange={v => handleChange(row.id, col, v)}
+                  />
+                </label>
+              ))}
+            </div>
+            {gap && <p role="alert" className="mt-2 text-sm font-semibold text-error-600">{t('runner.usualNeeded')}</p>}
+          </div>
+        );
+      })}
+    </div>
+    <div className="hidden overflow-x-auto md:block">
+      <table className="w-full min-w-[32rem] border-collapse text-sm">
         <thead>
           <tr>
             <th className="border-b border-border bg-surface-sunken px-3 py-2.5 text-left" />
@@ -139,6 +172,9 @@ const MatrixStepCard: React.FC<MatrixStepCardProps> = ({ node, rows, value, onCh
                 <td className="border-b border-border px-3 py-3 text-left font-medium text-ink">
                   {row.label}
                   {row.helpText && <span className="block text-xs font-normal text-ink-muted">{row.helpText}</span>}
+                  {quantityGap(columns, value[row.id]) && (
+                    <span role="alert" className="block text-xs font-semibold text-error-600">{t('runner.usualNeeded')}</span>
+                  )}
                 </td>
                 {showUnits && (
                   <td className="border-b border-border px-3 py-3 text-left text-ink-muted">{row.unit || '—'}</td>
@@ -159,6 +195,7 @@ const MatrixStepCard: React.FC<MatrixStepCardProps> = ({ node, rows, value, onCh
         </tbody>
       </table>
     </div>
+    </>
   );
 };
 

@@ -5,6 +5,7 @@ import client from '../../api/client';
 import { ChevronRight } from 'lucide-react';
 import { Figures, PageHeader } from '../../components/ui';
 import { getProjectSlug, PROJECT_EVENT } from '../../lib/adminProject';
+import { isMonitor } from '../../lib/adminRole';
 
 interface Stats {
   total_users: number;
@@ -48,7 +49,14 @@ const AdminDashboardPage: React.FC = () => {
   // A dash until the numbers arrive, so a zero always means zero.
   const n = (value: number | undefined) => (stats ? value ?? 0 : '–');
 
-  const shortcuts = [
+  // A view-only Monitor gets the pages they work from, not the editing ones
+  // (review of 29 Nov 2026).
+  const shortcuts = isMonitor() ? [
+    { label: t('layout.nav.masd'), desc: t('dashboard.monitorActions.masd'), path: '/admin/masd' },
+    { label: t('layout.nav.results'), desc: t('dashboard.monitorActions.results'), path: '/admin/results' },
+    { label: t('layout.nav.faltering'), desc: t('dashboard.monitorActions.faltering'), path: '/admin/faltering' },
+    { label: t('layout.nav.tutorialTracking'), desc: t('dashboard.monitorActions.tracking'), path: '/admin/tutorial-tracking' },
+  ] : [
     { label: t('dashboard.actions.districts.label'), desc: t('dashboard.actions.districts.desc'), path: '/admin/projects' },
     { label: t('dashboard.actions.form.label'), desc: t('dashboard.actions.form.desc'), path: '/admin/form-builder' },
     { label: t('dashboard.actions.tutorials.label'), desc: t('dashboard.actions.tutorials.desc'), path: '/admin/tutorials' },

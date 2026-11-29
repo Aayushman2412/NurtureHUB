@@ -253,7 +253,15 @@
       "leaveTitle": "This visit is not finished",
       "leaveBody": "Only the growth check is filled for this visit. Fill {{forms}} now to complete it?",
       "later": "Later",
-      "fillNow": "Fill now"
+      "fillNow": "Fill now",
+      "noCharts": "The charts appear after the first growth check.",
+      "newForm": "Fill a new form",
+      "pastForms": "Past forms",
+      "pastForm": "{{form}}: past forms",
+      "about": "About the baby",
+      "dob": "Date of birth",
+      "birthWeight": "Birth weight",
+      "birthLength": "Birth length"
     },
     "mother": {
       "doNow": "Do now",
@@ -269,7 +277,9 @@
       "firstVisit": "First visit",
       "nextVisit": "Next visit",
       "daysToGo_one": "{{count}} day to go",
-      "daysToGo_other": "{{count}} days to go"
+      "daysToGo_other": "{{count}} days to go",
+      "nothingNow": "Nothing to do for her right now.",
+      "details": "Her details"
     },
     "boy": "Boy",
     "girl": "Girl",
@@ -603,7 +613,7 @@
     "tag": {
       "every_visit": "Every visit",
       "count": "{{n}} of {{of}}",
-      "catch_up": "Catch-up {{n}} of {{of}}",
+      "catch_up": "Missed earlier — {{n}} of {{of}}",
       "until_good": "Until feeding and growth are good",
       "reopened": "Needed again",
       "cf": "CF-{{n}}",
@@ -685,6 +695,13 @@
     },
     "trainingMessages": {
       "title": "Training messages"
+    },
+    "pageTabs": {
+      "todo": "To do",
+      "charts": "Charts",
+      "forms": "Forms",
+      "details": "Details",
+      "babies": "Babies"
     }
   },
   "progressInfo": {

@@ -218,11 +218,62 @@ def get_current_admin(
     happens to expire.
     """
     payload = _resolve_token(token, db, request, require_admin=True)
+    email = payload.get("sub")
+    role = admin_role_of(db, email)
+    if role == MONITOR_ROLE:
+        _guard_monitor(request, email)
     return {
-        "email": payload.get("sub"),
+        "email": email,
         "is_admin": True,
         "jti": payload.get("jti"),
+        "admin_role": role,
     }
+
+
+# View-only administrators (review of 29 Nov 2026: team members "can see only
+# what is existing here, they can't edit forms and all or create forms … for
+# the long run edit features must be there only with the super admin").
+SUPER_ADMIN_ROLE = "super_admin"
+MONITOR_ROLE = "monitor"
+ADMIN_ROLES = (SUPER_ADMIN_ROLE, MONITOR_ROLE)
+_READ_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
+# POSTs that only read (a chart computed from a request body).
+_MONITOR_READ_POSTS = frozenset({"/api/admin/masd/cumulative"})
+# Closed to monitors even for reading: the data-protection console, raw data
+# exports, the analysis pipelines and the team's own accounts.
+_MONITOR_CLOSED = ("/api/admin/security", "/api/admin/rawdata", "/api/admin/pipelines", "/api/admin/team")
+
+_VIEW_ONLY_EXCEPTION = HTTPException(
+    status_code=status.HTTP_403_FORBIDDEN,
+    detail="This is a view-only account. Ask a super admin to make this change.",
+)
+
+
+def admin_role_of(db: Session, email: str | None) -> str:
+    """'monitor' or 'super_admin' (an administrator with no role set, as every
+    account made before roles existed, keeps full rights)."""
+    if not email:
+        return SUPER_ADMIN_ROLE
+    role = db.query(User.admin_role).filter(User.email == email).scalar()
+    return MONITOR_ROLE if role == MONITOR_ROLE else SUPER_ADMIN_ROLE
+
+
+def _guard_monitor(request: Request, email: str | None) -> None:
+    path = request.url.path.rstrip("/")
+    closed = any(path == p or path.startswith(p + "/") for p in _MONITOR_CLOSED)
+    writes = request.method not in _READ_METHODS and path not in _MONITOR_READ_POSTS
+    if not (closed or writes):
+        return
+    audit.record(
+        audit.Action.ADMIN_ACTION,
+        resource_type="endpoint",
+        resource_id=f"{request.method} {path}",
+        outcome="denied",
+        record_count=0,
+        is_phi=False,
+        detail={"reason": "view_only_account", "principal": email},
+    )
+    raise _VIEW_ONLY_EXCEPTION
 
 
 def get_admin_email(admin: dict = Depends(get_current_admin)) -> str:

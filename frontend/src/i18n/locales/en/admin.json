@@ -24,7 +24,8 @@
       "rawData": "Raw Data",
       "learners": "Learners",
       "dataProtection": "Data Protection",
-      "faltering": "Faltering Cases"
+      "faltering": "Faltering Cases",
+      "team": "Team accounts"
     },
     "selectProject": "Select project",
     "stateBadge": "State",
@@ -67,6 +68,12 @@
         "label": "Tests",
         "desc": "Upload questions, start and stop tests, download results"
       }
+    },
+    "monitorActions": {
+      "masd": "Adoptions and activity, follow-up flags and data errors — with WhatsApp and Call",
+      "results": "Every test's scores, by learner and by topic",
+      "faltering": "Babies whose growth is faltering, learner by learner",
+      "tracking": "Who has watched which training videos"
     }
   },
   "districts": {
@@ -418,5 +425,28 @@
     "test": "Took {{title}} — {{score}}%",
     "visitOn": "Visit date {{date}}",
     "adoptedOn": "Adoption date {{date}}"
+  },
+  "team": {
+    "title": "Team accounts",
+    "subtitle": "Who can open these admin pages. A Monitor can see everything a team member needs — test results, live monitor, tutorial tracking, learners and the dashboards — but cannot change anything; only a Super admin can edit.",
+    "loading": "Loading the team…",
+    "loadFailed": "Could not load the team.",
+    "you": "You",
+    "roleLabel": "Role",
+    "role": {
+      "monitor": "Monitor (view only)",
+      "super_admin": "Super admin"
+    },
+    "remove": "Remove {{name}}'s access",
+    "confirmRemove": "Remove {{name}}'s access to the admin pages? Their sessions end at once.",
+    "addTitle": "Add a team member",
+    "addHint": "Set a strong first password (at least 12 characters) and share it with them privately; they can sign in at the usual sign-in page.",
+    "name": "Name",
+    "email": "Email",
+    "password": "First password",
+    "add": "Add to the team",
+    "added": "{{name}} can now sign in.",
+    "addFailed": "Could not add the account.",
+    "saveFailed": "Could not save the change."
   }
 }

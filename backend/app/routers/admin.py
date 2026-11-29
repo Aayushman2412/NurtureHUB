@@ -30,7 +30,7 @@ from app.models import (
 from app.seed_forms import FORM_SPECS, ensure_form_definitions
 from app.auth import verify_password, match_password, create_access_token, get_password_hash
 from app.dependencies import (
-    get_current_admin, get_admin_email, invalidate_user_cache, oauth2_scheme,
+    admin_role_of, get_current_admin, get_admin_email, invalidate_user_cache, oauth2_scheme,
 )
 from app.security import audit, lockout, mfa, passwords, sessions
 from app.notify import create_notification
@@ -81,6 +81,8 @@ class AdminLoginResponse(BaseModel):
     token_type: str = "bearer"
     is_admin: bool = True
     admin_name: str = "Administrator"
+    # 'super_admin' or 'monitor' (view only, review of 29 Nov 2026) — the menu hides what a monitor cannot use.
+    admin_role: str = "super_admin"
 
 class FormFieldOption(BaseModel):
     label: str
@@ -362,7 +364,8 @@ def admin_login(request: Request, credentials: AdminLoginRequest, db: Session = 
         },
     )
     db.commit()
-    return AdminLoginResponse(access_token=access_token, admin_name=admin_name)
+    return AdminLoginResponse(access_token=access_token, admin_name=admin_name,
+                              admin_role=admin_role_of(db, user.email if user else None))
 
 
 @auth_router.post("/logout")
@@ -912,6 +915,25 @@ def _serialize_learner(db: Session, u: User) -> Dict[str, Any]:
             u.department_ref and u.department_ref.code == "OTHER") else (
             u.department_ref.code if u.department_ref else (u.department_other or u.department)),
     }
+
+
+@router.get("/learners/{user_id}/contact")
+def learner_contact(user_id: int, db: Session = Depends(get_db), admin: dict = Depends(get_current_admin)):
+    """One learner's name and mobile, for the WhatsApp and Call buttons on the
+    Follow-up flags and Data errors pages (review of 29 Nov 2026: "if they're
+    opening in the phone they can quickly press on a button and it directly
+    takes to the WhatsApp conversation … or a call button").
+
+    Fetched on the tap rather than carried in the MASD report, so phone
+    numbers stay out of the report, its cache and its downloads. `sender` is
+    the signed-in administrator's own name, for the message's "I am …".
+    """
+    learner = db.query(User).filter(User.id == user_id, User.is_admin == False).first()  # noqa: E712
+    if learner is None:
+        raise HTTPException(status_code=404, detail="Learner not found")
+    me = db.query(User).filter(func.lower(User.email) == (admin.get("email") or "").lower()).first()
+    return {"id": learner.id, "name": learner.full_name, "phone": learner.phone,
+            "sender": (me.full_name if me else None) or None}
 
 
 def _learner_activity(db: Session, user_ids: List[int]) -> Dict[int, Dict[str, int]]:

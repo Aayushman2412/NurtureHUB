@@ -4,8 +4,9 @@ import { useTranslation } from 'react-i18next';
 import {
   LayoutDashboard, FileText, Video, ClipboardList, LogOut, MapPin, ChevronDown, Building2, Sun, Moon,
   MonitorPlay, GraduationCap, Radio, Activity, Table2, FileSpreadsheet, Menu,
-  DatabaseZap, Users, ShieldCheck, ChartNoAxesCombined, TrendingDown,
+  DatabaseZap, Users, ShieldCheck, ChartNoAxesCombined, TrendingDown, UserCog,
 } from 'lucide-react';
+import { getAdminRole } from '../../lib/adminRole';
 import { useAuth } from '../../context/AuthContext';
 import { defaultProject, groupProjects, listProjects, type ProjectGroups } from '../../api/projects';
 import { getProjectSlug, onProjectChanged, setProjectSlug, type AdminProject } from '../../lib/adminProject';
@@ -26,6 +27,7 @@ const navGroups = [
     { to: '/admin', icon: LayoutDashboard, key: 'dashboard', end: true },
     { to: '/admin/projects', icon: Building2, key: 'projects', end: false },
     { to: '/admin/learners', icon: Users, key: 'learners', end: false },
+    { to: '/admin/team', icon: UserCog, key: 'team', end: false },
   ] },
   { key: 'training', items: [
     { to: '/admin/tutorials', icon: Video, key: 'tutorials', end: false },
@@ -49,6 +51,14 @@ const navGroups = [
     { to: '/admin/data-protection', icon: ShieldCheck, key: 'dataProtection', end: false },
   ] },
 ] as const;
+
+// What a view-only Monitor does not see (review of 29 Nov 2026: "test manager
+// will not be there … they can't edit forms and all or create forms"). The
+// server refuses these anyway; hiding them keeps the menu honest.
+const MONITOR_HIDDEN: ReadonlySet<string> = new Set([
+  'projects', 'team', 'tutorials', 'testManager', 'formBuilder',
+  'rawData', 'crosstabsPipeline', 'masdPipeline', 'dataProtection',
+]);
 
 // The open page carries a rule on its left edge, like a marked line in a register.
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -125,6 +135,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
   };
 
   const adminName = localStorage.getItem('nh_admin_name') || t('layout.adminFallback');
+  const monitor = getAdminRole() === 'monitor';
   const selectedProject = groups.flat.find(p => p.slug === selectedSlug);
   const parentState = selectedProject?.parent_id
     ? groups.flat.find(p => p.id === selectedProject.parent_id)
@@ -238,7 +249,8 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
 
         {/* Nav */}
         <nav className="flex flex-1 flex-col overflow-y-auto pb-4 pt-1" aria-label={t('layout.menu')}>
-          {navGroups.map(group => (
+          {navGroups.map(group => ({ ...group, items: group.items.filter(i => !monitor || !MONITOR_HIDDEN.has(i.key)) }))
+            .filter(group => group.items.length > 0).map(group => (
             <div key={group.key} className="flex flex-col">
               <div className="px-4 pb-1 pt-4 text-xs font-medium text-ink-faint">{t(`layout.navGroups.${group.key}`)}</div>
               {group.items.map(item => (
@@ -262,7 +274,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
           <Avatar name={adminName} size="md" />
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-semibold text-ink">{adminName}</div>
-            <div className="text-xs text-ink-muted">{t('layout.superAdmin')}</div>
+            <div className="text-xs text-ink-muted">{monitor ? t('team.role.monitor') : t('layout.superAdmin')}</div>
           </div>
           <button
             onClick={handleLogout}

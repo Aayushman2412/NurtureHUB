@@ -10,7 +10,7 @@ import {
   ListChecks,
   Plus,
 } from 'lucide-react';
-import { Alert, Badge, Button, Card, PageLoader, ProgressRing } from '../../components/ui';
+import { Alert, Badge, Button, Card, PageLoader, ProgressRing, Tabs } from '../../components/ui';
 import { cn } from '../../utils/cn';
 import { getFormDefinition, getResponse } from '../../api/forms';
 import type { FlowSchema, FormResponseDetail, QuestionDisplayOverride } from '../../lib/flowTypes';
@@ -90,6 +90,11 @@ const AssessmentPlanPage: React.FC = () => {
   // the actioned ones render as ActionCards instead. When the admin has hidden
   // actions there are no such cards, so every red answer falls back to here
   // rather than disappearing from the plan entirely.
+  // Two windows, what needs work first (review of 14 Nov 2026: "doing well and
+  // not doing well should be two windows like how the first page is there …
+  // I would prefer not doing appropriately to be the first … if I see all the
+  // greens I may be tempted to press next").
+  const [side, setSide] = useState<'attention' | 'well'>('attention');
   const { doingWell, reviewItems } = useMemo(() => {
     const well: { key: string; question: string; labels: string[] }[] = [];
     const review: { key: string; question: string; label: string }[] = [];
@@ -258,8 +263,18 @@ const AssessmentPlanPage: React.FC = () => {
           peers — burying the positives behind an expander made every plan read
           as a list of failures. Left = doing well, right = needs attention. */}
       {(doingWell.length > 0 || actions.length > 0 || reviewItems.length > 0) && (
-        <div className="grid items-start gap-5 lg:grid-cols-2">
+        <div className="flex flex-col gap-5">
+          <Tabs<'attention' | 'well'>
+            value={side}
+            onChange={setSide}
+            className="[&>button]:min-h-12 [&>button]:flex-1 [&>button]:justify-center [&>button]:text-base"
+            items={[
+              { value: 'attention', label: `${t('plan.needsAttentionTitle')} (${actions.length + reviewItems.length})`, icon: <AlertCircle className="size-4 text-error-500" /> },
+              { value: 'well', label: `${t('plan.doingWellTitle')} (${doingWell.length})`, icon: <CheckCircle2 className="size-4 text-success-500" /> },
+            ]}
+          />
           {/* Doing well */}
+          {side === 'well' && (
           <section>
             <div className="flex items-center gap-2">
               <CheckCircle2 className="size-5 text-success-500" aria-hidden />
@@ -283,9 +298,11 @@ const AssessmentPlanPage: React.FC = () => {
               </Card>
             )}
           </section>
+          )}
 
           {/* Needs attention — the coaching to-do list, plus any red answer that
               carries no coaching action of its own. */}
+          {side === 'attention' && (
           <section>
             <div className="flex items-center gap-2">
               <AlertCircle className="size-5 text-error-500" aria-hidden />
@@ -338,6 +355,7 @@ const AssessmentPlanPage: React.FC = () => {
               </div>
             )}
           </section>
+          )}
         </div>
       )}
 

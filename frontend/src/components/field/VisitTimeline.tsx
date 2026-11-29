@@ -11,6 +11,13 @@ const DOT: Record<DotState, string> = {
   next: 'bg-surface text-primary-ink ring-2 ring-primary/70',
   later: 'bg-surface text-ink-faint ring-1 ring-border-strong',
 };
+const DATE: Record<DotState, string> = {
+  done: 'font-semibold text-success-600 dark:text-success-500',
+  missed: 'font-semibold text-error-600 dark:text-error-400',
+  due: 'font-bold text-primary-ink',
+  next: 'text-primary-ink',
+  later: 'text-ink-faint',
+};
 
 /**
  * The adoption's visits as a line of dots (Learner Redesign review, 30 Oct
@@ -32,10 +39,15 @@ const VisitTimeline: React.FC<{ timeline: Timeline }> = ({ timeline }) => {
             {line.visits.map(v => {
               const date = dayMonth(v.done_on ?? v.due_on);
               const label = t(`field.timeline.dot.${v.state}`, { date });
+              // The date under the dot, in its colour (review of 29 Nov 2026:
+              // "colour coding like red and green things on the dates") — a
+              // phone cannot hover to read a tooltip.
               return (
-                <li key={v.n} title={label} aria-label={`${v.n}: ${label}`}
-                  className={cn('flex size-7 items-center justify-center rounded-full text-[11px] tabular-nums', DOT[v.state])}>
-                  {v.n}
+                <li key={v.n} title={label} aria-label={`${v.n}: ${label}`} className="flex w-9 flex-col items-center gap-0.5">
+                  <span className={cn('flex size-7 items-center justify-center rounded-full text-[11px] tabular-nums', DOT[v.state])}>
+                    {v.n}
+                  </span>
+                  <span aria-hidden className={cn('text-[10px] leading-none tabular-nums', DATE[v.state])}>{date}</span>
                 </li>
               );
             })}

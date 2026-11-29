@@ -44,7 +44,8 @@
     "expected": "Expected activity",
     "flags": "Follow-up flags",
     "descriptives": "Who the learners are",
-    "glance": "At a glance"
+    "glance": "At a glance",
+    "errors": "Data errors"
   },
   "kpi": {
     "fulfilment": "Adoption target met",
@@ -1029,5 +1030,20 @@
       }
     },
     "more": "See the full dashboard →"
+  },
+  "contact": {
+    "whatsapp": "WhatsApp the learner",
+    "call": "Call the learner",
+    "noPhone": "No mobile number on file for {{name}}.",
+    "loadFailed": "Could not get the learner's number. Try again.",
+    "msgPnc": "Hi {{learner}}, I am {{sender}}, the trainer for your batch. I see that {{mother}} has not had a visit for {{days}} days ({{missed}} visits missed). Could you please tell me the reasons?",
+    "msgAnc": "Hi {{learner}}, I am {{sender}}, the trainer for your batch. The pregnancy record {{mother}} needs attention: {{reason}}. Could you please update it, or tell me what happened?",
+    "msgFix": "Hi {{learner}}, I am {{sender}} from EduPoshan. {{cases}} of your cases need a correction: {{what}}. Could you please correct them in the app, or tell me if you need help?",
+    "msgPnc_team": "Hi {{learner}}, this is the EduPoshan team. We see that {{mother}} has not had a visit for {{days}} days ({{missed}} visits missed). Could you please tell us the reasons?",
+    "msgAnc_team": "Hi {{learner}}, this is the EduPoshan team. The pregnancy record {{mother}} needs attention: {{reason}}. Could you please update it, or tell us what happened?",
+    "msgFix_team": "Hi {{learner}}, this is the EduPoshan team. {{cases}} of your cases need a correction: {{what}}. Could you please correct them in the app, or tell us if you need help?"
+  },
+  "errors": {
+    "intro": "Fix these first: once a record is corrected, its case comes back into the outcome analysis. WhatsApp opens your own WhatsApp with a ready message; Call opens your phone's dialler."
   }
 }

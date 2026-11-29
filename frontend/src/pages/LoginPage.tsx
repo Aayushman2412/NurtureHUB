@@ -7,6 +7,7 @@ import AuthLayout from '../components/auth/AuthLayout';
 import GoogleButton from '../components/auth/GoogleButton';
 import MobileInput from '../components/auth/MobileInput';
 import client from '../api/client';
+import { setAdminRole } from '../lib/adminRole';
 import { useSignInOptions } from '../hooks/useSignInOptions';
 import { Mail, ArrowLeft, Shield, Smartphone } from 'lucide-react';
 import { Button, Divider, FieldLabel, Input, PasswordInput } from '../components/ui';
@@ -83,6 +84,7 @@ const LoginPage: React.FC = () => {
       localStorage.setItem('nh_admin', 'true');
       localStorage.setItem('nh_admin_token', res.data.access_token);
       localStorage.setItem('nh_admin_name', res.data.admin_name);
+      setAdminRole(res.data.admin_role);
       localStorage.setItem('nh_token', res.data.access_token);
       localStorage.setItem('nh_user_email', mail.toLowerCase());
       return 'ok';

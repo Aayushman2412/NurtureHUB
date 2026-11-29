@@ -119,6 +119,26 @@ export function isMatrixAnswered(
   );
 }
 
+/**
+ * A food eaten on some days needs its usual quantity (review of 14 Nov 2026:
+ * "quantity consumed in the past 24 hours can be zero … but usual quantity on
+ * a day when consumed needs to be some minimum value, it can't be zero; add
+ * that logic to all the questions"). True when the row's frequency column (the
+ * one that zeroes the row) is above 0 and another number column — other than a
+ * past-24-hours one — is empty or 0.
+ */
+export function quantityGap(columns: FlowMatrixNode['columns'], cells: Record<string, string> | undefined): boolean {
+  const freq = columns.find(c => c.zeroesRow);
+  if (!freq || !(Number(cells?.[freq.id] ?? 0) > 0)) return false;
+  return columns.some(c => c.id !== freq.id && c.type !== 'text' && !c.learnerHidden && !/24/.test(c.id)
+    && !(Number(cells?.[c.id] ?? '') > 0));
+}
+
+const matrixHasGap = (m: FlowMatrixNode, a: AnswerState | undefined, answers: AnswersMap): boolean => {
+  const grid = parseMatrixAnswer(a?.value);
+  return visibleMatrixRows(m, answers).some(row => quantityGap(m.columns, grid[row.id]));
+};
+
 /** Whether a step is "answered"/passable — info blocks always are. */
 export function isStepAnswered(step: PathStep, answers: AnswersMap): boolean {
   if (step.kind === 'info') return true;
@@ -130,7 +150,8 @@ export function isStepAnswered(step: PathStep, answers: AnswersMap): boolean {
 const stepBlocks = (step: PathStep, answers: AnswersMap): boolean => {
   if (step.kind === 'info') return false;
   if (step.kind === 'matrix') {
-    return step.matrix.required && !isMatrixAnswered(step.matrix, answers[step.id], answers);
+    return (step.matrix.required && !isMatrixAnswered(step.matrix, answers[step.id], answers))
+      || matrixHasGap(step.matrix, answers[step.id], answers);
   }
   return step.question.required && !isAnswered(step.question, answers[step.id]);
 };

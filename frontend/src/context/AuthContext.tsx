@@ -352,6 +352,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.removeItem('nh_admin');
     localStorage.removeItem('nh_admin_token');
     localStorage.removeItem('nh_admin_name');
+    localStorage.removeItem('nh_admin_role');
     localStorage.removeItem('nh_admin_district');
     // Cached API data must not survive into the next user's session. (The
     // offline queue stays — it is owner-scoped and only ever syncs under the

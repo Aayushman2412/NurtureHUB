@@ -19,6 +19,10 @@ export interface DateInputProps {
   placeholder?: string;
   /** Fired when the visible text input loses focus (e.g. to mark the field touched). */
   onBlur?: () => void;
+  /** A "Today" link just below the box, for a visit or assessment date (review
+   *  of 14 Nov 2026: "most of the times it would be the same date … you had
+   *  kept it just below that date box, that would be good"). */
+  today?: boolean;
 }
 
 // ISO 'yyyy-mm-dd' -> display 'dd/mm/yyyy'
@@ -52,8 +56,13 @@ const mask = (raw: string): string => {
  * so validation is unchanged.
  */
 const DateInput: React.FC<DateInputProps> = ({
-  value, onChange, id, max, min, disabled, error, placeholder = 'DD/MM/YYYY', onBlur,
+  value, onChange, id, max, min, disabled, error, placeholder = 'DD/MM/YYYY', onBlur, today = false,
 }) => {
+  const todayIso = (() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  })();
+  const todayAllowed = today && !disabled && (!max || todayIso <= max) && (!min || todayIso >= min);
   const { t } = useTranslation('common');
   const [text, setText] = useState(() => isoToDisplay(value));
   const [picking, setPicking] = useState(false);
@@ -104,6 +113,12 @@ const DateInput: React.FC<DateInputProps> = ({
         onPick={iso => { setPicking(false); onChange(iso); onBlur?.(); }}
         onClose={() => setPicking(false)}
       />
+      {todayAllowed && value !== todayIso && (
+        <button type="button" onClick={() => { onChange(todayIso); onBlur?.(); }}
+          className="mt-1.5 min-h-9 text-sm font-semibold text-primary-ink hover:underline">
+          {t('datePicker.today')}
+        </button>
+      )}
     </div>
   );
 };

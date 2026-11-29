@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Baby, CalendarDays, ChevronDown, ChevronRight, CircleCheck, CloudUpload, FileText, History, Pencil, Plus } from 'lucide-react';
-import { buttonClasses, Card, PageHeader, PageLoader } from '../../components/ui';
+import { Baby, CalendarDays, ChevronRight, CircleCheck, CloudUpload, FileText, History, Info, ListTodo, Pencil, Plus } from 'lucide-react';
+import { buttonClasses, Card, PageHeader, PageLoader, Tabs } from '../../components/ui';
+import { useTabParam } from '../../hooks/useTabParam';
 import LearnerMotherCard from '../../components/mothers/LearnerMotherCard';
 import VisitRow from '../../components/field/VisitRow';
 import { useToast } from '../../context/ToastContext';
@@ -23,11 +24,17 @@ const Row: React.FC<{ label: string; value: React.ReactNode }> = ({ label, value
   </div>
 );
 
+/** The mother page's tabs, as on the baby page (review of 29 Nov 2026:
+ *  "mother's forms will come into mother's section only … you can shift
+ *  mother to the right because mother's details very rarely"). */
+type MotherTab = 'todo' | 'babies' | 'forms' | 'details';
+const MOTHER_TABS: readonly MotherTab[] = ['todo', 'babies', 'forms', 'details'];
+
 /**
  * One mother, for the health worker (launch review of 19 Oct 2026): what to
  * do now first, then her babies (each opens the baby's page), then her own
- * forms. Her registration details are one tap down ("know more"), not in the
- * way.
+ * forms, then her registration details — one tab each, so the worker goes
+ * straight to the part she wants instead of scrolling.
  */
 const MotherDetailPage: React.FC = () => {
   const { id } = useParams();
@@ -40,7 +47,7 @@ const MotherDetailPage: React.FC = () => {
   const [children, setChildren] = useState<ChildListItem[]>([]);
   const [today, setToday] = useState<TodayView | null>(null);
   const [loading, setLoading] = useState(true);
-  const [more, setMore] = useState(false);
+  const [tab, setTab] = useTabParam<MotherTab>(MOTHER_TABS);
   // Children registered offline under THIS mother show as "waiting to sync"
   // cards — hiding them here invited duplicate registrations.
   const { items: pendingItems } = usePendingSync();
@@ -85,6 +92,38 @@ const MotherDetailPage: React.FC = () => {
   const finish = today?.finish.find(f => f.mother_id === motherId);
   const statusOf = (childId: number) => row?.children.find(k => k.id === childId)?.status ?? 'none';
   const pregnant = children.length === 0 && (row?.type ?? 'anc') === 'anc';
+  const babiesDue = children.filter(c => babyNow(c.id));
+
+  /** One baby: opens the baby's page; Start when a visit is due now. */
+  const babyRow = (c: ChildListItem) => {
+    const st = statusOf(c.id);
+    const visit = babyNow(c.id);
+    return (
+      <div key={c.id} className="flex min-h-16 items-center gap-3 rounded-lg border border-border bg-surface p-3.5">
+        <Link to={`/babies/${c.id}`} className="flex min-w-0 flex-1 items-center gap-3">
+          <span className="inline-flex shrink-0 text-primary-ink">
+            <Baby className="size-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-display text-base font-semibold text-ink">{c.child_name || tf('field.baby')}</span>
+            <span className={cn('flex items-center gap-1.5 text-sm font-semibold', TONE_CLASSES[st].text)}>
+              <span className={cn('size-2.5 rounded-full', TONE_CLASSES[st].dot)} aria-hidden />{tf(`field.short.${st}`)}
+            </span>
+            {visit && (
+              <span className="block text-xs text-ink-muted">
+                {formNames(visit.forms.map(f => f.key), tf)} · {visit.late_days > 0 ? tf('field.late') : tf('field.dueToday')}
+              </span>
+            )}
+          </span>
+        </Link>
+        {visit ? (
+          <Link to={visitUrl(motherId, c.id, visit.forms.map(f => f.key))} className={buttonClasses('primary', 'sm', 'shrink-0')}>
+            {tf('field.start')}<ChevronRight className="size-4" />
+          </Link>
+        ) : <ChevronRight className="size-5 shrink-0 text-ink-faint" />}
+      </div>
+    );
+  };
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
@@ -94,12 +133,26 @@ const MotherDetailPage: React.FC = () => {
           .filter(Boolean).join(' · ')}
         backTo="/mothers"
         actions={(
-          <Link to={`/mothers/${motherId}/edit`} className={buttonClasses('outline', 'sm')}>
-            <Pencil className="size-4" />{tf('field.mother.edit')}
+          <Link to={`/mothers/${motherId}/edit`} title={tf('field.mother.edit')} aria-label={tf('field.mother.edit')}
+            className={buttonClasses('outline', 'sm')}>
+            <Pencil className="size-4" /><span className="sr-only sm:not-sr-only">{tf('field.mother.edit')}</span>
           </Link>
         )}
       />
 
+      <Tabs<MotherTab>
+        fill
+        value={tab}
+        onChange={setTab}
+        items={[
+          { value: 'todo', label: tf('field.pageTabs.todo'), icon: <ListTodo /> },
+          { value: 'babies', label: tf('field.pageTabs.babies'), icon: <Baby /> },
+          { value: 'forms', label: tf('field.pageTabs.forms'), icon: <FileText /> },
+          { value: 'details', label: tf('field.pageTabs.details'), icon: <Info /> },
+        ]}
+      />
+
+      {tab === 'todo' && (<>
       {params.get('done') === '1' && (
         <p className="flex items-center gap-2 rounded-lg bg-success-50 px-4 py-3 font-semibold text-success-600 dark:bg-success-500/15 dark:text-success-500">
           <CircleCheck className="size-5 shrink-0" />{tf('field.baby.visitDone')}
@@ -159,9 +212,21 @@ const MotherDetailPage: React.FC = () => {
         </section>
       )}
 
+      {/* Her babies' visits due now, so everything pending is on this one tab. */}
+      {babiesDue.length > 0 && (
+        <section className="flex flex-col gap-2.5">
+          <h2 className="font-display text-lg font-semibold text-ink">{tf('field.mother.babies')}</h2>
+          {babiesDue.map(babyRow)}
+        </section>
+      )}
+      {!finish && motherNow.length === 0 && babiesDue.length === 0 && (
+        <p className="rounded-lg bg-surface-sunken px-4 py-6 text-center text-sm text-ink-muted">{tf('field.mother.nothingNow')}</p>
+      )}
+      </>)}
+
       {/* Babies */}
+      {tab === 'babies' && (
       <section className="flex flex-col gap-2.5">
-        <h2 className="font-display text-lg font-semibold text-ink">{tf('field.mother.babies')}</h2>
         {pendingChildren.map(item => (
           <div key={item.id} className="flex items-center gap-3 rounded-lg border border-dashed border-border p-3">
             <CloudUpload className="size-5 shrink-0 text-amber-600" />
@@ -171,41 +236,15 @@ const MotherDetailPage: React.FC = () => {
             </div>
           </div>
         ))}
-        {children.map(c => {
-          const st = statusOf(c.id);
-          const visit = babyNow(c.id);
-          return (
-            <div key={c.id} className="flex min-h-16 items-center gap-3 rounded-lg border border-border bg-surface p-3.5 ">
-            <Link to={`/babies/${c.id}`} className="flex min-w-0 flex-1 items-center gap-3">
-              <span className="inline-flex shrink-0 text-primary-ink">
-                <Baby className="size-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-display text-base font-semibold text-ink">{c.child_name || tf('field.baby')}</span>
-                <span className={cn('flex items-center gap-1.5 text-sm font-semibold', TONE_CLASSES[st].text)}>
-                  <span className={cn('size-2.5 rounded-full', TONE_CLASSES[st].dot)} aria-hidden />{tf(`field.short.${st}`)}
-                </span>
-                {visit && (
-                  <span className="block text-xs text-ink-muted">
-                    {formNames(visit.forms.map(f => f.key), tf)} · {visit.late_days > 0 ? tf('field.late') : tf('field.dueToday')}
-                  </span>
-                )}
-              </span>
-            </Link>
-            {visit ? (
-              <Link to={visitUrl(motherId, c.id, visit.forms.map(f => f.key))} className={buttonClasses('primary', 'sm', 'shrink-0')}>
-                {tf('field.start')}<ChevronRight className="size-4" />
-              </Link>
-            ) : <ChevronRight className="size-5 shrink-0 text-ink-faint" />}
-            </div>
-          );
-        })}
+        {children.map(babyRow)}
         <Link to={`/mothers/${motherId}/children/new`} className={buttonClasses('outline', 'md', 'w-full min-h-12')}>
           <Plus className="size-5" />{t('detail.addChild')}
         </Link>
       </section>
+      )}
 
       {/* Her own forms */}
+      {tab === 'forms' && (
       <section className="flex flex-col gap-2.5">
         <h2 className="font-display text-lg font-semibold text-ink">{tf('field.mother.forms')}</h2>
         <div className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
@@ -230,18 +269,10 @@ const MotherDetailPage: React.FC = () => {
           )}
         </div>
       </section>
+      )}
 
-      {/* Know more: her registration details */}
-      <button
-        type="button"
-        onClick={() => setMore(v => !v)}
-        aria-expanded={more}
-        className="flex min-h-12 items-center justify-center gap-1.5 text-sm font-semibold text-primary-ink"
-      >
-        <ChevronDown className={cn('size-4 transition-transform', more && 'rotate-180')} />
-        {more ? tf('field.mother.lessDetails') : tf('field.mother.moreDetails')}
-      </button>
-      {more && (
+      {/* Her registration details: rarely needed, so the last tab */}
+      {tab === 'details' && (
         <>
           <LearnerMotherCard mother={mother} showProteinAction={false} />
           <Card className="p-5">

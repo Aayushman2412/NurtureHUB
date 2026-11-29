@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getStages } from '../api/tutorials';
 import { getTests } from '../api/tests';
 import { getResultsList, getTopicReport, type TestTopicReport } from '../api/results';
 import { useToast } from '../context/ToastContext';
-import { Play, CheckCircle, Clock, Lock } from 'lucide-react';
+import { Play, Check, CheckCircle, ChevronRight, Clock, Lock } from 'lucide-react';
 import { Badge, Card, Chip, EmptyState, PageLoader } from '../components/ui';
 import TestPhaseCard, { type PhaseAttempt, type PhaseTest } from '../components/tests/TestPhaseCard';
 import { cn } from '../utils/cn';
@@ -44,6 +44,57 @@ const filters = [
 
 type FilterKey = (typeof filters)[number]['key'];
 
+const isTestPhase = (s: Stage) => !!s.test && (s.stage_type === 'test' || s.tutorials.length === 0);
+
+/** Every phase at a glance, one row each; the open one is highlighted
+ *  (review of 29 Nov 2026: "the moment they enter into this window they must
+ *  be able to see what are the multiple stages; only then they will go into
+ *  individual ones"). */
+const PhaseList: React.FC<{
+  stages: Stage[];
+  openId: number | null;
+  testDone: (s: Stage) => boolean;
+  onOpen: (id: number) => void;
+}> = ({ stages, openId, testDone, onOpen }) => {
+  const { t } = useTranslation('tutorials');
+  return (
+    <nav aria-label={t('phases.title')} className="flex flex-col gap-2">
+      <h2 className="font-display text-lg font-semibold text-ink">{t('phases.title')}</h2>
+      <ol className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+        {stages.map((s, i) => {
+          const test = isTestPhase(s);
+          const done = test ? testDone(s) : s.total_tutorials > 0 && s.tutorials_completed >= s.total_tutorials;
+          const open = s.id === openId;
+          const status = s.is_locked && !test ? t('locked')
+            : test ? (done ? t('phases.testDone') : t('phases.test'))
+            : t('phases.videos', { done: s.tutorials_completed, total: s.total_tutorials });
+          return (
+            <li key={s.id}>
+              <button
+                type="button"
+                onClick={() => onOpen(s.id)}
+                aria-current={open ? 'step' : undefined}
+                className={cn('flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left',
+                  open ? 'bg-primary-soft' : 'hover:bg-surface-sunken')}
+              >
+                <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold',
+                  done ? 'bg-success-500 text-white' : open ? 'bg-primary text-white' : 'bg-surface-sunken text-ink-muted')}>
+                  {done ? <Check className="size-4" /> : s.is_locked && !test ? <Lock className="size-3.5" /> : i + 1}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className={cn('block truncate font-semibold', open ? 'text-primary-ink' : 'text-ink')}>{s.title}</span>
+                  <span className="block text-xs text-ink-muted">{status}</span>
+                </span>
+                <ChevronRight className="size-5 shrink-0 text-ink-faint" />
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+};
+
 /**
  * Tutorials & Tests — the whole training in one place (review of 18 Oct
  * 2026: "videos and tests are alternating in the project flow … combine both
@@ -58,6 +109,7 @@ const TutorialsPage: React.FC = () => {
   const [reports, setReports] = useState<TestTopicReport[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<FilterKey>('all');
+  const [params, setParams] = useSearchParams();
 
   const { t } = useTranslation('tutorials');
   const { showToast } = useToast();
@@ -95,9 +147,21 @@ const TutorialsPage: React.FC = () => {
 
   const totalModules = stages.reduce((acc, s) => acc + s.tutorials.length, 0);
   const testById = new Map(tests.map(x => [x.id, x]));
-  const isTestPhase = (s: Stage) => !!s.test && (s.stage_type === 'test' || s.tutorials.length === 0);
   const totalTests = stages.filter(isTestPhase).length;
+  const testDone = (s: Stage) => !!s.test && attempts.some(a => a.test_id === s.test!.id);
+  // The phase shown: the one asked for in the address, else where the learner
+  // is now — the first open phase not yet finished — else the last open one.
+  const current = stages.find(s => !s.is_locked && (isTestPhase(s) ? !testDone(s) : s.tutorials_completed < s.total_tutorials))
+    ?? [...stages].reverse().find(s => !s.is_locked) ?? stages[0];
+  const asked = stages.find(s => String(s.id) === params.get('phase'));
+  const openId = (asked ?? current)?.id ?? null;
+  const openPhase = (id: number) => {
+    const p = new URLSearchParams(params);
+    p.set('phase', String(id));
+    setParams(p, { replace: true });
+  };
   const visibleStages = stages
+    .filter(stage => stage.id === openId)
     .map(stage => ({
       stage,
       filtered: stage.tutorials.filter(t => {
@@ -111,6 +175,8 @@ const TutorialsPage: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-6">
+      {stages.length > 1 && <PhaseList stages={stages} openId={openId} testDone={testDone} onOpen={openPhase} />}
+
       {/* Filters */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex gap-2">

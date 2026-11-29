@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   BookOpen, CalendarRange, CalendarX2, ChartColumn, FileSpreadsheet, Gauge, HeartPulse, IdCard, LayoutDashboard, Presentation,
-  Settings2, FileText, TriangleAlert, Users,
+  Settings2, FileText, TriangleAlert, Users, Wrench,
 } from 'lucide-react';
 import { downloadMasd, getMasdProjects, getMasdReport, type MasdProject, type MasdReport } from '../../api/masd';
 import { useToast } from '../../context/ToastContext';
@@ -12,6 +12,7 @@ import { SubNav } from '../../components/results/InsightParts';
 import MasdOverview from '../../components/masd/MasdOverview';
 import MasdExpected from '../../components/masd/MasdExpected';
 import MasdFlags from '../../components/masd/MasdFlags';
+import MasdDataErrors from '../../components/masd/MasdDataErrors';
 import MasdActivity from '../../components/masd/MasdActivity';
 import MasdProgress from '../../components/masd/MasdProgress';
 import MasdOutcomes from '../../components/masd/MasdOutcomes';
@@ -23,8 +24,8 @@ import MasdGlance from '../../components/masd/MasdGlance';
 import MasdSplitBar from '../../components/masd/MasdSplitBar';
 import { DEFAULT_SPLIT, type MasdSplitState } from '../../lib/masdSplit';
 
-type View = 'glance' | 'overview' | 'descriptives' | 'expected' | 'activity' | 'progress' | 'outcomes' | 'flags' | 'learners' | 'rules';
-const VIEWS: View[] = ['glance', 'overview', 'descriptives', 'expected', 'activity', 'progress', 'outcomes', 'flags', 'learners', 'rules'];
+type View = 'glance' | 'overview' | 'descriptives' | 'expected' | 'activity' | 'progress' | 'outcomes' | 'flags' | 'errors' | 'learners' | 'rules';
+const VIEWS: View[] = ['glance', 'overview', 'descriptives', 'expected', 'activity', 'progress', 'outcomes', 'flags', 'errors', 'learners', 'rules'];
 /** The pages whose group charts and tables follow Split by / Filter by. */
 const SPLIT_VIEWS: View[] = ['overview', 'descriptives', 'expected', 'activity', 'outcomes'];
 const VIEW_KEY = 'nh_masd_view';
@@ -133,6 +134,7 @@ const AdminMasdPage: React.FC = () => {
     { key: 'progress', label: t('views.progress'), icon: <CalendarRange /> },
     { key: 'outcomes', label: t('views.outcomes'), icon: <HeartPulse /> },
     { key: 'flags', label: t('views.flags'), icon: <CalendarX2 /> },
+    { key: 'errors', label: t('views.errors'), icon: <Wrench /> },
     { key: 'learners', label: t('views.learners'), icon: <Users /> },
     { key: 'rules', label: t('views.rules'), icon: <BookOpen /> },
   ], [t]);
@@ -234,6 +236,7 @@ const AdminMasdPage: React.FC = () => {
           {view === 'progress' && <MasdProgress report={report} />}
           {view === 'outcomes' && <MasdOutcomes report={report} split={split} />}
           {view === 'flags' && <MasdFlags report={report} project={project} asOf={asOf || undefined} />}
+          {view === 'errors' && <MasdDataErrors report={report} />}
           {view === 'learners' && <MasdLearners report={report} onChanged={reload} />}
           {view === 'rules' && <MasdRules report={report} onChanged={reload} />}
         </>

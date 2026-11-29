@@ -1,5 +1,4 @@
 import React from 'react';
-import { Check } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import type { FlowOption, VerdictDef } from '../../lib/flowTypes';
 import { resolveAssetUrl } from '../../lib/flowGraph';
@@ -19,7 +18,25 @@ export interface OptionCardProps {
   /** 'tile' = picture on top; 'row' = one slim line with a tick circle (no
    *  pictures to show); 'chip' = a small box, for counts like "3 days". */
   layout?: 'tile' | 'row' | 'chip';
+  /** Several answers may be picked: a square box instead of a round one. */
+  multi?: boolean;
 }
+
+/**
+ * The box or circle beside an answer. Picked, it fills with a neutral blue —
+ * no tick and no green (review of 14 Nov 2026: "instead of this tick mark just
+ * make it a selected thing … it should be just a filled box … it feels as
+ * though I'm going through revision of my online test which is showing me the
+ * right answers"); square when several answers may be picked ("whenever you
+ * have a select multiple it should be square").
+ */
+const Indicator: React.FC<{ selected: boolean; multi: boolean; className?: string }> = ({ selected, multi, className }) => (
+  <span aria-hidden className={cn('flex size-6 shrink-0 items-center justify-center border-2',
+    multi ? 'rounded-md' : 'rounded-full',
+    selected ? 'border-choice-500 bg-choice-500' : 'border-ink-faint bg-surface', className)}>
+    {selected && <span className={cn('size-2.5 bg-white', multi ? 'rounded-sm' : 'rounded-full')} />}
+  </span>
+);
 
 /**
  * A large tappable answer card: media (image/gif) on top — or a warm initial
@@ -33,6 +50,7 @@ const OptionCard: React.FC<OptionCardProps> = ({
   showMedia = true,
   verdictDef = null,
   layout = 'tile',
+  multi = false,
 }) => {
   const media = showMedia ? option.media[0] : undefined;
   const initial = (option.label.trim()[0] ?? '?').toUpperCase();
@@ -50,15 +68,10 @@ const OptionCard: React.FC<OptionCardProps> = ({
           'flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border-2 bg-surface px-3.5 py-2 text-left transition-colors',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50',
           layout === 'chip' && 'justify-center px-2 text-center',
-          selected ? 'border-primary bg-brand-50 dark:bg-brand-500/10' : 'border-border hover:border-border-strong',
+          selected ? 'border-choice-500 bg-choice-50 dark:bg-choice-500/15' : 'border-border hover:border-border-strong',
         )}
       >
-        {layout === 'row' && (
-          <span aria-hidden className={cn('flex size-6 shrink-0 items-center justify-center rounded-full border-2',
-            selected ? 'border-primary bg-primary text-primary-fg' : 'border-ink-faint')}>
-            {selected && <Check className="size-4" strokeWidth={3} />}
-          </span>
-        )}
+        {layout === 'row' && <Indicator selected={selected} multi={multi} />}
         <span className="flex min-w-0 flex-col items-start gap-1">
           <span className="text-sm font-semibold leading-snug text-ink">{option.label}</span>
           {selected && verdictDef && <VerdictChip def={verdictDef} className="animate-overlay-in" />}
@@ -76,7 +89,7 @@ const OptionCard: React.FC<OptionCardProps> = ({
         'group relative flex cursor-pointer flex-col overflow-hidden rounded-lg border-2 bg-surface text-left',
         'transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         selected
-          ? 'border-primary ring-2 ring-primary/25'
+          ? 'border-choice-500 ring-2 ring-choice-500/25'
           : 'border-border hover:border-border-strong ',
       )}
     >
@@ -106,17 +119,8 @@ const OptionCard: React.FC<OptionCardProps> = ({
         )}
       </div>
 
-      {/* selection check */}
-      <span
-        aria-hidden
-        className={cn(
-          'absolute right-2 top-2 flex size-6 items-center justify-center rounded-full ',
-          'transition-colors duration-150',
-          selected ? 'scale-100 bg-primary text-primary-fg opacity-100' : 'scale-50 opacity-0',
-        )}
-      >
-        <Check className="size-4" strokeWidth={3} />
-      </span>
+      {/* picked: the same filled box as the rows, top right */}
+      <Indicator selected={selected} multi={multi} className="absolute right-2 top-2" />
     </button>
   );
 };

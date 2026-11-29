@@ -58,6 +58,7 @@ client.interceptors.response.use(
         localStorage.removeItem('nh_admin_token');
         localStorage.removeItem('nh_admin');
         localStorage.removeItem('nh_admin_name');
+        localStorage.removeItem('nh_admin_role');
         expireSession(
           !window.location.pathname.includes('/login') ? '/login?admin=1&expired=true' : null,
         );

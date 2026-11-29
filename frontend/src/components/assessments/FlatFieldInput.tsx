@@ -171,6 +171,10 @@ const FlatFieldInput: React.FC<FlatFieldInputProps> = ({
             id={field.id}
             type="text"
             inputMode="decimal"
+            // The browser must not offer an earlier baby's weight while the
+            // next one is typed (review of 14 Nov 2026: "why 7.25 is coming as
+            // a suggestion … as a pop-up").
+            autoComplete="off"
             placeholder={field.placeholder}
             value={asString(value)}
             error={!!error}
@@ -192,6 +196,7 @@ const FlatFieldInput: React.FC<FlatFieldInputProps> = ({
             min={field.notBeforeDob && dobIso ? dobIso.slice(0, 10) : undefined}
             placeholder={field.placeholder}
             onBlur={onBlur}
+            today={!/dob|birth|lmp|edd/i.test(field.id)}
           />
         );
 

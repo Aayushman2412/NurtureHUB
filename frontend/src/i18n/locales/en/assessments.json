@@ -91,7 +91,8 @@
     "matrixRows_one": "{{count}} row filled",
     "matrixRows_other": "{{count}} rows filled",
     "pointsHidden_one": "{{count}} point done well in the last two forms is not asked",
-    "pointsHidden_other": "{{count}} points done well in the last two forms are not asked"
+    "pointsHidden_other": "{{count}} points done well in the last two forms are not asked",
+    "usualNeeded": "Eaten on some days — give the usual quantity on a day she eats it (more than 0)."
   },
   "plan": {
     "loading": "Building your plan",

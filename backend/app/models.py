@@ -182,6 +182,12 @@ class User(Base):
     growth_monitoring_training = Column(String, nullable=True)
     is_verified = Column(Boolean, default=False, nullable=False)
     is_admin = Column(Boolean, default=False, nullable=False)
+    # What an administrator may do (review of 29 Nov 2026: "monitor must be
+    # able to see test results, live monitor, tutorial tracking, learner
+    # details, dashboard … edit features must be there only with the super
+    # admin"). NULL or 'super_admin' = everything; 'monitor' = view only,
+    # enforced in dependencies.get_current_admin.
+    admin_role = Column(String(20), nullable=True)
     # Mobile-first sign-up (review of 17 Oct 2026). A learner who signs up
     # with a mobile number has no email: `email` then holds an internal,
     # undeliverable placeholder (app/identity.py) because every session, lock

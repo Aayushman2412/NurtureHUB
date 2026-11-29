@@ -18,7 +18,8 @@
       "masdPipeline": "MASD पाइपलाइन",
       "rawData": "मूळ डेटा",
       "learners": "प्रशिक्षणार्थी",
-      "dataProtection": "डेटा संरक्षण"
+      "dataProtection": "डेटा संरक्षण",
+      "team": "टीम खाती"
     },
     "selectProject": "प्रकल्प निवडा",
     "stateBadge": "राज्य",
@@ -215,5 +216,11 @@
     "later": "हे नंतर करा",
     "loadFailed": "सेटअपचे पर्याय लोड करता आले नाहीत.",
     "failed": "सेटअप झाला नाही."
+  },
+  "team": {
+    "role": {
+      "monitor": "मॉनिटर (फक्त पाहणे)",
+      "super_admin": "सुपर अ‍ॅडमिन"
+    }
   }
 }

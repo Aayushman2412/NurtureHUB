@@ -53,13 +53,19 @@ const DatePicker: React.FC<DatePickerProps> = ({ open, value, min, max, onPick, 
     return parse(today)!;
   }, [picked, today, min, max, lo, hi]);
 
-  const [step, setStep] = useState<Step>(picked ? 'day' : 'year');
+  // The first view: the days around the date (review of 14 Nov 2026: "when I
+  // press this calendar symbol years should not come, it should come to nearby
+  // dates; only for date of birth of mother you can take to that window").
+  // Years first only for a date that cannot be recent — its latest allowed
+  // day is over two years back, as with an adult's date of birth.
+  const openOn: Step = !picked && hi && hi.y < new Date().getFullYear() - 2 ? 'year' : 'day';
+  const [step, setStep] = useState<Step>(openOn);
   const [year, setYear] = useState(start.y);
   const [month, setMonth] = useState(start.m);
 
   useEffect(() => {
     if (!open) return;
-    setStep(picked ? 'day' : 'year');
+    setStep(openOn);
     setYear(start.y);
     setMonth(start.m);
     // Reset each time it opens, not while it is open.

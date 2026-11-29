@@ -24,7 +24,8 @@
       "rawData": "रॉ डेटा",
       "learners": "सीखने वाले",
       "dataProtection": "डेटा सुरक्षा",
-      "faltering": "कमज़ोर वृद्धि वाले केस"
+      "faltering": "कमज़ोर वृद्धि वाले केस",
+      "team": "टीम खाते"
     },
     "selectProject": "प्रोजेक्ट चुनें",
     "stateBadge": "राज्य",
@@ -418,5 +419,11 @@
     "test": "{{title}} दी — {{score}}%",
     "visitOn": "भेंट की तारीख़ {{date}}",
     "adoptedOn": "गोद लेने की तारीख़ {{date}}"
+  },
+  "team": {
+    "role": {
+      "monitor": "मॉनिटर (सिर्फ़ देखें)",
+      "super_admin": "सुपर एडमिन"
+    }
   }
 }

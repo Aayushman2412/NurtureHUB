@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Baby, ClipboardCheck, Filter, HeartPulse, Milestone, Table2, TrendingDown, UserCheck, Users, Wrench } from 'lucide-react';
+import { Baby, ClipboardCheck, Filter, HeartPulse, Milestone, Table2, TrendingDown, UserCheck, Users } from 'lucide-react';
 import {
   MAIN_INDICATORS, SEVERE_INDICATORS,
   type Band, type Benchmarks, type BenchValues, type Indicator, type MasdReport, type Prevalence,
@@ -433,27 +433,8 @@ const MasdOutcomes: React.FC<{ report: MasdReport; split: MasdSplitState }> = ({
         </Section>
       ) : null}
 
-      <Section icon={<Wrench />} title={t('outcomes.fixesTitle', { count: o.data_fixes.length })} subtitle={t('outcomes.fixesSub')}>
-        {o.data_fixes.length === 0 ? (
-          <p className="text-sm text-ink-muted">{t('outcomes.fixesNone')}</p>
-        ) : (
-          <DataTable>
-            <thead><tr><Th className="text-left">{t('table.learner')}</Th><Th>{t('table.block')}</Th><Th>{t('outcomes.cases')}</Th><Th className="text-left">{t('outcomes.whatToCheck')}</Th></tr></thead>
-            <tbody>
-              {o.data_fixes.map(f => (
-                <tr key={f.id}>
-                  <td className="px-3 py-2 font-medium">{f.name}</td>
-                  <td className="px-3 py-2 text-center text-ink-muted">{f.block}</td>
-                  <td className="px-3 py-2 text-center tabular-nums">{f.cases}</td>
-                  <td className="px-3 py-2 text-xs text-ink-muted">
-                    {Object.entries(f.reasons).map(([k, n]) => `${t(`reasons.${k}`)} (${n})`).join(' · ')}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </DataTable>
-        )}
-      </Section>
+      {/* The cases waiting on a data correction moved to their own page,
+          Data errors, beside Follow-up flags (review of 29 Nov 2026). */}
     </div>
   );
 };

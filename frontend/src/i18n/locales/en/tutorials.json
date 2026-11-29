@@ -49,5 +49,13 @@
     "intro": "A few questions about “{{title}}”. Answering helps us confirm your learning — you may skip, but skips are recorded.",
     "toastSubmitFailed": "Failed to submit quiz answers"
   },
-  "testNotReady": "This test is not set up yet."
+  "testNotReady": "This test is not set up yet.",
+  "phases": {
+    "title": "Training phases",
+    "hint": "Tap a phase to open it.",
+    "videos": "{{done}} / {{total}} videos",
+    "test": "Test",
+    "testDone": "Test · done",
+    "done": "Done"
+  }
 }

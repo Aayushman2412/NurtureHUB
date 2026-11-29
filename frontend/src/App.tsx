@@ -66,6 +66,7 @@ const AdminRawDataPage = lazy(() => import('./pages/admin/AdminRawDataPage'));
 const AdminCrosstabsPipelinePage = lazy(() => import('./pages/admin/AdminCrosstabsPipelinePage'));
 const AdminMasdPipelinePage = lazy(() => import('./pages/admin/AdminMasdPipelinePage'));
 const AdminDataProtectionPage = lazy(() => import('./pages/admin/AdminDataProtectionPage'));
+const AdminTeamPage = lazy(() => import('./pages/admin/AdminTeamPage'));
 const StyleguidePage = lazy(() => import('./pages/dev/StyleguidePage'));
 
 // --- Route Guards ---
@@ -262,6 +263,7 @@ const AppRoutes: React.FC = () => {
         <Route path="/admin/faltering" element={<AdminRoute><AdminFalteringPage /></AdminRoute>} />
         <Route path="/admin/growth/cases/:childId" element={<AdminRoute><AdminGrowthCasePage /></AdminRoute>} />
         <Route path="/admin/data-protection" element={<AdminRoute><AdminDataProtectionPage /></AdminRoute>} />
+        <Route path="/admin/team" element={<AdminRoute><AdminTeamPage /></AdminRoute>} />
         <Route path="/admin/database/rawdata" element={<AdminRoute><AdminRawDataPage /></AdminRoute>} />
         <Route path="/admin/database/crosstabs" element={<AdminRoute><AdminCrosstabsPipelinePage /></AdminRoute>} />
         <Route path="/admin/database/masd" element={<AdminRoute><AdminMasdPipelinePage /></AdminRoute>} />

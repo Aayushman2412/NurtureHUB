@@ -10,6 +10,7 @@ import { BigNumber, ChipRow, Kpi, KpiRow, Section } from '../results/InsightPart
 import { BarList } from '../results/InsightCharts';
 import MasdFindings from './MasdFindings';
 import { DataTable, Th } from './MasdCharts';
+import ContactButtons from '../admin/ContactButtons';
 import { cn } from '../../utils/cn';
 
 type List = 'anc' | 'pnc' | 'mismatch';
@@ -198,7 +199,12 @@ const MasdFlags: React.FC<{ report: MasdReport; project: string; asOf?: string }
               {ancRows.slice(0, shown).map(i => (
                 <tr key={i.mother_id}>
                   <td className="px-3 py-2 font-mono text-xs text-ink">{i.mother_uid ?? `#${i.mother_id}`}</td>
-                  <td className="px-3 py-2 font-medium text-ink">{i.learner} <span className="text-xs text-ink-faint">ID {i.learner_id}</span>{!i.f2f && <span className="ml-1 text-xs text-ink-faint">({t('learners.notF2f')})</span>}</td>
+                  <td className="px-3 py-2 font-medium text-ink">
+                    {i.learner} <span className="text-xs text-ink-faint">ID {i.learner_id}</span>{!i.f2f && <span className="ml-1 text-xs text-ink-faint">({t('learners.notF2f')})</span>}
+                    <ContactButtons className="ml-2" learnerId={i.learner_id} message={n => t('contact.msgAnc', {
+                      ...n, mother: i.mother_uid ?? `#${i.mother_id}`, reason: i.reasons.map(r => t(`flags.${r}`)).join(', '),
+                    })} />
+                  </td>
                   <td className="px-3 py-2 text-center text-ink-muted">{i.block}</td>
                   <td className="px-3 py-2 text-center tabular-nums text-ink-muted">{fmtDate(i.adopted)}</td>
                   <td className="px-3 py-2 text-center tabular-nums text-ink-muted">{fmtDate(i.lmp)}</td>
@@ -244,7 +250,12 @@ const MasdFlags: React.FC<{ report: MasdReport; project: string; asOf?: string }
                 <tr key={i.mother_id}>
                   <td className="px-3 py-2 font-mono text-xs text-ink">{i.mother_uid ?? `#${i.mother_id}`}</td>
                   <td className="px-3 py-2 text-center text-xs font-semibold text-ink">{t(`types.${i.type}`)}</td>
-                  <td className="px-3 py-2 font-medium text-ink">{i.learner} <span className="text-xs text-ink-faint">ID {i.learner_id}</span></td>
+                  <td className="px-3 py-2 font-medium text-ink">
+                    {i.learner} <span className="text-xs text-ink-faint">ID {i.learner_id}</span>
+                    <ContactButtons className="ml-2" learnerId={i.learner_id} message={n => t('contact.msgPnc', {
+                      ...n, mother: i.mother_uid ?? `#${i.mother_id}`, days: i.days_since_visit, missed: i.visits_missed,
+                    })} />
+                  </td>
                   <td className="px-3 py-2 text-center text-xs text-ink-muted">{i.monitor ?? '—'}</td>
                   <td className="px-3 py-2 text-center text-ink-muted">{i.block}</td>
                   <td className="px-3 py-2 text-center tabular-nums text-ink-muted">{fmtDate(i.adopted)}</td>

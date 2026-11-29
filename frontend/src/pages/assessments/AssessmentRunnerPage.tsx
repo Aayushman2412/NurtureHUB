@@ -74,7 +74,15 @@ const OPTION_GRID: Record<OptionLayout, string> = {
   row: 'grid grid-cols-1 gap-2 sm:grid-cols-2',
   chip: 'grid grid-cols-4 gap-2',
 };
-const optionGridClass = (options: FlowOption[], showMedia: boolean) => OPTION_GRID[optionLayout(options, showMedia)];
+/** Short answers ("Curd", "Paneer") sit two to a row on a phone too (review of
+ *  14 Nov 2026: "can we do it for curd, paneer and other food items also, like
+ *  two boxes along the row"); long sentences keep a row each. */
+const SHORT_LABEL = 20;
+const optionGridClass = (options: FlowOption[], showMedia: boolean) => {
+  const layout = optionLayout(options, showMedia);
+  return layout === 'row' && options.every(o => o.label.trim().length <= SHORT_LABEL)
+    ? 'grid grid-cols-2 gap-2' : OPTION_GRID[layout];
+};
 
 /** Step transition keyframes — local to the runner, pure CSS. */
 const runnerStyles = `
@@ -822,6 +830,7 @@ const AssessmentRunnerPage: React.FC = () => {
                             value={answer?.value ?? ''}
                             onChange={v => setValueAnswer(current.id, v)}
                             max={todayIso()}
+                            today
                           />
                         </div>
                       )}
@@ -831,6 +840,7 @@ const AssessmentRunnerPage: React.FC = () => {
                           <input
                             type="text"
                             inputMode="decimal"
+                            autoComplete="off"
                             value={answer?.value ?? ''}
                             onChange={e => setValueAnswer(current.id, e.target.value)}
                             placeholder={t('runner.numberPlaceholder')}
@@ -870,6 +880,7 @@ const AssessmentRunnerPage: React.FC = () => {
                                 onToggle={() => toggleOption(current, o.id)}
                                 showMedia={qDisplay.optionMedia}
                                 layout={optionLayout(q.options, qDisplay.optionMedia)}
+                                multi={q.questionType === 'multi'}
                                 verdictDef={
                                   qDisplay.verdictTiming === 'during'
                                     ? findVerdict(verdictDefs, o.verdict)

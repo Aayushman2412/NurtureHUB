@@ -154,7 +154,8 @@
     "emailNotAdded": "not added",
     "tabWork": "Work & location",
     "tabEducation": "Education & training",
-    "tabAccount": "Sign-in & password"
+    "tabAccount": "Sign-in & password",
+    "backToMenu": "Back to my profile"
   },
   "account": {
     "mobile": "Mobile number (you sign in with this)",

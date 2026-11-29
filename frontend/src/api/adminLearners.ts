@@ -68,6 +68,11 @@ export const createLearner = (payload: NewLearner): Promise<CreatedLearner> =>
 export const updateLearner = (id: number, patch: Partial<AdminLearner>): Promise<AdminLearner> =>
   client.put(`/api/admin/users/${id}`, patch).then(r => r.data);
 
+/** One learner's mobile and the signed-in admin's name, for WhatsApp / Call buttons. */
+export interface LearnerContact { id: number; name: string | null; phone: string | null; sender: string | null }
+export const getLearnerContact = (id: number): Promise<LearnerContact> =>
+  client.get(`/api/admin/learners/${id}/contact`).then(r => r.data);
+
 export const deleteLearner = (id: number): Promise<void> =>
   client.delete(`/api/admin/users/${id}`).then(() => undefined);
 

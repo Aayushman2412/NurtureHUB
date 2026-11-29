@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { User, Briefcase, GraduationCap, KeyRound } from 'lucide-react';
+import { ArrowLeft, User, Briefcase, ChevronRight, GraduationCap, KeyRound } from 'lucide-react';
 import { Avatar, Button, Card, Tabs } from '../components/ui';
 import InstallAppButton from '../components/layout/InstallAppButton';
 import { useLearnerMetadata } from '../hooks/useLearnerMetadata';
@@ -13,6 +13,7 @@ import type { FieldErrors } from '../lib/validation';
 import PersonalInfoTab, { type PersonalInfoValues } from './profile/PersonalInfoTab';
 import WorkDetailsTab, { type WorkDetailsValues } from './profile/WorkDetailsTab';
 import AccountTab from './profile/AccountTab';
+import { cn } from '../utils/cn';
 
 type TabKey = 'personal' | 'work' | 'education' | 'account';
 const TAB_KEYS: TabKey[] = ['personal', 'work', 'education', 'account'];
@@ -45,6 +46,11 @@ const ProfilePage: React.FC = () => {
   const [params] = useSearchParams();
   const initialTab = TAB_KEYS.find(k => k === params.get('tab')) ?? 'personal';
   const [activeTab, setActiveTab] = useState<TabKey>(initialTab);
+  // On a phone the sections are a list, each opening on its own (review of 29
+  // Nov 2026: "this visibility is a problem, you have to scroll sideways … like
+  // Amazon's Your Account: address, subscriptions, privacy"). Tabs stay on wider screens.
+  const [sectionOpen, setSectionOpen] = useState(params.has('tab'));
+  const openSection = (key: TabKey) => { setActiveTab(key); setSectionOpen(true); };
   const [loading, setLoading] = useState(false);
   const [personal, setPersonal] = useState<PersonalInfoValues>(emptyPersonal);
   const [work, setWork] = useState<WorkDetailsValues>(emptyWork);
@@ -201,7 +207,7 @@ const ProfilePage: React.FC = () => {
     if (Object.keys(errs).length) {
       setErrors(errs);
       const keys = Object.keys(errs);
-      setActiveTab(keys.some(k => PERSONAL_KEYS.has(k)) ? 'personal' : keys.some(k => WORK_KEYS.has(k)) ? 'work' : 'education');
+      openSection(keys.some(k => PERSONAL_KEYS.has(k)) ? 'personal' : keys.some(k => WORK_KEYS.has(k)) ? 'work' : 'education');
       showToast(t('profile.toastFixFields'), 'warning');
       return;
     }
@@ -271,6 +277,13 @@ const ProfilePage: React.FC = () => {
     }
   };
 
+  const sections: { value: TabKey; label: string; icon: React.ReactNode }[] = [
+    { value: 'personal', label: t('profile.tabPersonal'), icon: <User className="size-4" /> },
+    { value: 'work', label: t('profile.tabWork'), icon: <Briefcase className="size-4" /> },
+    { value: 'education', label: t('profile.tabEducation'), icon: <GraduationCap className="size-4" /> },
+    { value: 'account', label: t('profile.tabAccount'), icon: <KeyRound className="size-4" /> },
+  ];
+
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
       {/* Header */}
@@ -306,20 +319,34 @@ const ProfilePage: React.FC = () => {
         <InstallAppButton className="shrink-0" />
       </Card>
 
+      {/* Phone: the sections as a list; each opens on its own page-like view. */}
+      {!sectionOpen && (
+        <nav className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface sm:hidden">
+          {sections.map(s => (
+            <button key={s.value} type="button" onClick={() => openSection(s.value)}
+              className="flex min-h-14 items-center gap-3 px-4 py-3 text-left font-semibold text-ink hover:bg-surface-sunken">
+              <span className="text-primary-ink [&>svg]:size-5">{s.icon}</span>
+              <span className="flex-1">{s.label}</span>
+              <ChevronRight className="size-5 text-ink-muted" />
+            </button>
+          ))}
+        </nav>
+      )}
+      {sectionOpen && (
+        <button type="button" onClick={() => setSectionOpen(false)}
+          className="-mb-3 inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-ink-muted hover:text-ink sm:hidden">
+          <ArrowLeft className="size-4" />{t('profile.backToMenu')}
+        </button>
+      )}
+
       {/* Tabs + form */}
-      <Card className="overflow-hidden p-0">
-        <div className="bg-surface-sunken/50 px-5">
-          <Tabs
-            value={activeTab}
-            onChange={v => setActiveTab(v)}
-            items={[
-              { value: 'personal', label: t('profile.tabPersonal'), icon: <User className="size-4" /> },
-              { value: 'work', label: t('profile.tabWork'), icon: <Briefcase className="size-4" /> },
-              { value: 'education', label: t('profile.tabEducation'), icon: <GraduationCap className="size-4" /> },
-              { value: 'account', label: t('profile.tabAccount'), icon: <KeyRound className="size-4" /> },
-            ]}
-          />
+      <Card className={cn('overflow-hidden p-0', !sectionOpen && 'hidden sm:block')}>
+        <div className="hidden bg-surface-sunken/50 px-5 sm:block">
+          <Tabs value={activeTab} onChange={openSection} items={sections} />
         </div>
+        <h2 className="border-b border-border px-5 pt-4 pb-3 font-display text-lg font-semibold text-ink sm:hidden">
+          {sections.find(s => s.value === activeTab)?.label}
+        </h2>
 
         {activeTab === 'account' ? (
           <div className="p-5 sm:p-8"><AccountTab /></div>

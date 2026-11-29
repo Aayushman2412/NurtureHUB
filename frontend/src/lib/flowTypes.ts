@@ -167,7 +167,11 @@ export interface FlowOption {
 }
 
 /** Labels that mean "none of the above" in a definition that predates the flag. */
-const LEGACY_EXCLUSIVE_LABELS = ['none', 'none of the above'];
+const LEGACY_EXCLUSIVE_LABELS = ['none', 'none of the above', 'nothing'];
+/** "No technique used", "No home-made nutritious powder added", "Nothing given"
+ *  (review of 14 Nov 2026: "if that is selected all of them should
+ *  automatically go away" — these two CF answers carried no flag). */
+const NONE_LIKE = /^no\b.*\b(used|added|given)$/i;
 
 /**
  * Does picking this option clear the rest of a multi-select?
@@ -178,7 +182,8 @@ const LEGACY_EXCLUSIVE_LABELS = ['none', 'none of the above'];
  */
 export const isExclusiveOption = (option: Pick<FlowOption, 'label' | 'exclusive'>): boolean => {
   if (option.exclusive != null) return option.exclusive;
-  return LEGACY_EXCLUSIVE_LABELS.includes(option.label.trim().toLowerCase());
+  const label = option.label.trim();
+  return LEGACY_EXCLUSIVE_LABELS.includes(label.toLowerCase()) || NONE_LIKE.test(label);
 };
 
 /** A question inside a common-section block: same shape, but no position/branching. */

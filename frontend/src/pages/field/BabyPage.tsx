@@ -2,14 +2,17 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { ArrowLeft, ArrowRight, CalendarDays, Check, ChevronRight, CircleCheck, Clock, FileText, Info, Pencil } from 'lucide-react';
+import {
+  ArrowLeft, ArrowRight, CalendarDays, ChartLine, Check, ChevronRight, CircleCheck, Clock, FileText, History, Info, ListTodo, Pencil,
+} from 'lucide-react';
 import {
   getGrowthStandards, getMyGrowthCaseDetail, type GrowthStandards, type MyGrowthCaseDetail,
 } from '../../api/growth';
 import { FORM_KEY, formRunUrl, getToday, type BabyStatus, type FormCode, type Status, type TaskGroup, type Tone, type TodayView } from '../../api/today';
 import { babyVisitForms, nextInFlow, parseFlow } from '../../lib/careFlow';
 import { TONE_CLASSES } from '../../lib/babyStatus';
-import { Alert, Button, buttonClasses, Card, Modal, PageLoader } from '../../components/ui';
+import { Alert, Button, buttonClasses, Card, Modal, PageLoader, Tabs } from '../../components/ui';
+import { useTabParam } from '../../hooks/useTabParam';
 import BabyCharts from '../../components/field/BabyCharts';
 import FeedingPanel from '../../components/field/FeedingPanel';
 import VisitPlanCard from '../../components/field/VisitPlanCard';
@@ -120,12 +123,28 @@ const nextVisit = (today: TodayView | null, childId: number): { group: TaskGroup
   return null;
 };
 
+/** The baby page's tabs (review of 29 Nov 2026: "instructions, pending … the
+ *  next one would be charts … full details … forms: fill a new form, past
+ *  forms" — "it is taking too much of time for me to scroll"). */
+type BabyTab = 'todo' | 'charts' | 'forms' | 'details';
+const BABY_TABS: readonly BabyTab[] = ['todo', 'charts', 'forms', 'details'];
+const PAST_FORMS: readonly FormCode[] = ['gm', 'bf', 'cf'];
+
+/** A label and value in the Details tab. */
+const Fact: React.FC<{ label: string; value: React.ReactNode }> = ({ label, value }) => (
+  <>
+    <dt className="text-ink-muted">{label}</dt>
+    <dd className="font-semibold text-ink">{value ?? '—'}</dd>
+  </>
+);
+
 /**
  * One baby, for the health worker (launch review of 19 Oct 2026). Two or
  * three numbers only — weight-for-age and length-for-age percentiles and the
  * weight-for-length grade — each with its colour and word; the charts with
  * one baby on them; the next visit; and "See all details" for the full
- * record. A just-saved growth check opens the charts at once.
+ * record. A just-saved growth check opens the charts at once. Split into
+ * tabs (To do · Charts · Forms · Details) so nothing needs a long scroll.
  */
 const BabyPage: React.FC = () => {
   const { childId: param } = useParams();
@@ -143,6 +162,7 @@ const BabyPage: React.FC = () => {
   const newProtocol = usesNewProtocol(user);
   /** November 2026 protocol: this baby's visit plan (routers/visits.py). */
   const [plan, setPlan] = useState<ChildVisitPlan | null>(null);
+  const [tab, setTab] = useTabParam<BabyTab>(BABY_TABS);
 
   const saved = params.get('saved') === 'gm';
   const done = params.get('done') === '1';
@@ -222,10 +242,12 @@ const BabyPage: React.FC = () => {
         </button>
         <div className="flex items-start justify-between gap-3">
           <h1 className="font-display text-2xl font-semibold text-ink">{name}</h1>
-          {/* Changing the baby's details is one tap from the top (review of 30 Oct 2026). */}
+          {/* Changing the baby's details is one tap from the top (review of 30
+              Oct 2026) — a pen is enough (review of 29 Nov 2026). */}
           {motherId > 0 && (
-            <Link to={`/mothers/${motherId}/children/${childId}`} className={buttonClasses('outline', 'sm', 'shrink-0')}>
-              <Pencil className="size-4" />{t('field.mother.edit')}
+            <Link to={`/mothers/${motherId}/children/${childId}`} title={t('field.baby.edit')} aria-label={t('field.baby.edit')}
+              className={buttonClasses('outline', 'sm', 'shrink-0')}>
+              <Pencil className="size-4" /><span className="sr-only sm:not-sr-only">{t('field.mother.edit')}</span>
             </Link>
           )}
         </div>
@@ -236,8 +258,25 @@ const BabyPage: React.FC = () => {
             detail.mother?.name ? t('field.motherIs', { mother: detail.mother.name }) : null,
           ].filter(Boolean).join(' · ')}
         </p>
+        {/* The colour stays in sight whichever tab is open. */}
+        <p className={cn('mt-1 flex items-center gap-1.5 text-sm font-semibold', TONE_CLASSES[status.status].text)}>
+          <span className={cn('size-2.5 rounded-full', TONE_CLASSES[status.status].dot)} aria-hidden />{t(`field.short.${status.status}`)}
+        </p>
       </div>
 
+      <Tabs<BabyTab>
+        fill
+        value={tab}
+        onChange={setTab}
+        items={[
+          { value: 'todo', label: t('field.pageTabs.todo'), icon: <ListTodo /> },
+          { value: 'charts', label: t('field.pageTabs.charts'), icon: <ChartLine /> },
+          { value: 'forms', label: t('field.pageTabs.forms'), icon: <FileText /> },
+          { value: 'details', label: t('field.pageTabs.details'), icon: <Info /> },
+        ]}
+      />
+
+      {tab === 'todo' && (<>
       {done && (
         <p className="flex items-center gap-2 rounded-lg bg-success-50 px-4 py-3 font-semibold text-success-600 dark:bg-success-500/15 dark:text-success-500">
           <CircleCheck className="size-5 shrink-0" />{t('field.baby.visitDone')}
@@ -254,7 +293,6 @@ const BabyPage: React.FC = () => {
           hasSupervisor={plan?.has_supervisor ?? true}
         />
       )}
-      <Tiles status={status} />
 
       {protocolPlan && (
         <FeedingPanel plan={protocolPlan} childId={childId} motherName={detail.mother?.name ?? ''} onChange={setPlan} />
@@ -284,9 +322,17 @@ const BabyPage: React.FC = () => {
         <p className="text-center text-xs text-ink-muted">{t('field.baby.visitIs', { forms: formNames(visit?.now ? visit.group.forms.map(f => f.key) : forms, t) })}</p>
       </Card>
       )}
+      </>)}
 
-      {detail.who_case && <BabyCharts who={detail.who_case} visits={detail.visits} standards={standards} />}
+      {tab === 'charts' && (<>
+        <Tiles status={status} />
+        {detail.who_case
+          ? <BabyCharts who={detail.who_case} visits={detail.visits} standards={standards} />
+          : <p className="rounded-lg bg-surface-sunken px-4 py-6 text-center text-sm text-ink-muted">{t('field.baby.noCharts')}</p>}
+      </>)}
 
+      {tab === 'forms' && (<>
+      <h2 className="font-display text-lg font-semibold text-ink">{t('field.baby.newForm')}</h2>
       <div className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
         {forms.map(f => (f === 'cf' && cfBlocked ? (
           <div key={f} className="flex min-h-14 items-start gap-3 px-4 py-3">
@@ -305,6 +351,33 @@ const BabyPage: React.FC = () => {
             <ChevronRight className="size-5 text-ink-muted" />
           </Link>
         )))}
+      </div>
+      {motherId > 0 && (<>
+        <h2 className="font-display text-lg font-semibold text-ink">{t('field.baby.pastForms')}</h2>
+        <div className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+          {PAST_FORMS.map(f => (
+            <Link key={f} to={`/mothers/${motherId}/children/${childId}/assessments/${FORM_KEY[f]}`}
+              className="flex min-h-14 items-center gap-3 px-4 py-3 font-semibold text-ink hover:bg-surface-sunken">
+              <History className="size-5 text-primary-ink" />
+              <span className="flex-1">{t('field.baby.pastForm', { form: t(`field.form.${f}`) })}</span>
+              <ChevronRight className="size-5 text-ink-muted" />
+            </Link>
+          ))}
+        </div>
+      </>)}
+      </>)}
+
+      {tab === 'details' && (<>
+      <Card className="p-4">
+        <h2 className="mb-2 font-display text-base font-semibold text-ink">{t('field.baby.about')}</h2>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+          <Fact label={t('field.baby.dob')} value={detail.child.dob ? `${shortDay(detail.child.dob)} · ${ageText(ageDays, t) ?? ''}` : null} />
+          <Fact label={t('field.baby.birthWeight')} value={detail.child.birth_weight != null ? `${detail.child.birth_weight} kg` : null} />
+          <Fact label={t('field.baby.birthLength')} value={detail.child.birth_length != null ? `${detail.child.birth_length} cm` : null} />
+          <Fact label={t('field.mother.adopted')} value={detail.child.adoption_date ? shortDay(detail.child.adoption_date) : null} />
+        </dl>
+      </Card>
+      <div className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
         <Link to={`/growth/cases/${childId}?from=baby-${childId}`} className="flex min-h-14 items-center gap-3 px-4 py-3 font-semibold text-ink hover:bg-surface-sunken">
           <Info className="size-5 text-primary-ink" />
           <span className="flex-1">{t('field.baby.allDetails')}</span>
@@ -325,6 +398,7 @@ const BabyPage: React.FC = () => {
           </Link>
         )}
       </div>
+      </>)}
 
       {/* A growth check was just saved: the chart opens at once. */}
       <Modal
