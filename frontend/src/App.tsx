@@ -56,6 +56,7 @@ const AdminTutorialTrackingPage = lazy(() => import('./pages/admin/AdminTutorial
 const AdminResultsPage = lazy(() => import('./pages/admin/AdminResultsPage'));
 const AdminTestsPage = lazy(() => import('./pages/admin/AdminTestsPage'));
 const AdminFalteringPage = lazy(() => import('./pages/admin/AdminFalteringPage'));
+const AdminLevelsPage = lazy(() => import('./pages/admin/AdminLevelsPage'));
 const AdminProjectsPage = lazy(() => import('./pages/admin/AdminProjectsPage'));
 const AdminLearnersPage = lazy(() => import('./pages/admin/AdminLearnersPage'));
 const AdminLiveMonitorPage = lazy(() => import('./pages/admin/AdminLiveMonitorPage'));
@@ -261,6 +262,7 @@ const AppRoutes: React.FC = () => {
         <Route path="/admin/growth" element={<AdminRoute><AdminGrowthMonitorPage /></AdminRoute>} />
         <Route path="/admin/masd" element={<AdminRoute><AdminMasdPage /></AdminRoute>} />
         <Route path="/admin/faltering" element={<AdminRoute><AdminFalteringPage /></AdminRoute>} />
+        <Route path="/admin/levels" element={<AdminRoute><AdminLevelsPage /></AdminRoute>} />
         <Route path="/admin/growth/cases/:childId" element={<AdminRoute><AdminGrowthCasePage /></AdminRoute>} />
         <Route path="/admin/data-protection" element={<AdminRoute><AdminDataProtectionPage /></AdminRoute>} />
         <Route path="/admin/team" element={<AdminRoute><AdminTeamPage /></AdminRoute>} />

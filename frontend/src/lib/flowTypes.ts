@@ -64,6 +64,13 @@ export const CF_MIN_AGE_DAYS = 150;
  *  routers/forms.py PROTEIN_HIGH_TOTAL_G — the server sets the flag). */
 export const PROTEIN_HIGH_TOTAL_G = 100;
 
+/** The mother's protein targets and repeat interval (mirror
+ *  app/visit_protocol.py PF_TOTAL_G / PF_HQ_G / PF_EVERY_DAYS — the LAP
+ *  stops the protein form after two forms in a row meet both targets). */
+export const PROTEIN_TARGET_TOTAL_G = 80;
+export const PROTEIN_TARGET_HQ_G = 40;
+export const PROTEIN_REPEAT_DAYS = 15;
+
 // ── Flow schema (canvas decision tree) ───────────────────────────────────────
 
 export type QuestionType = 'single' | 'multi' | 'text' | 'date' | 'number';

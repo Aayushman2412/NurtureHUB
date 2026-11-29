@@ -30,7 +30,7 @@ from sqlalchemy import func, text
 from sqlalchemy.orm import Session, joinedload
 
 from app import growth_summary_mock as gsm  # MOCK: summary-table demo values (removable)
-from app import models, projects
+from app import levels, models, projects
 from app.masd import rules as masd_rules
 from app.masd.engine import ChildIn, MotherIn, classify
 from app.database import get_db
@@ -1062,6 +1062,28 @@ def admin_growth_summary(
                            "case_block", "case_district", "case_hwc", "case_phc", "learner_mobile"]},
     )
     return {"rows": pseudonym.summary_rows(rows), "mock": bool(gsm.MOCK_ENABLED)}
+
+
+@admin_router.get("/levels")
+def admin_growth_levels(
+    admin: dict = Depends(get_current_admin),
+    db: Session = Depends(get_db),
+):
+    """The level drill-down (review of 29 Nov 2026): every learner with where
+    they work and their adoptions rolled up — counts only, never mock-filled.
+    The page groups these by state → district → block; a learner opens the
+    summary rows above, a case the case page."""
+    cases = _build_cases(db)
+    rows = _summary_rows(cases, _rules_context(db, cases), allow_mock=False)
+    learners = levels.learner_levels(levels.learner_places(db), rows, levels.mother_counts(db))
+    phi.log_list(
+        resource_type="growth_levels",
+        count=len(cases),
+        subject_type=phi.CHILD,
+        subject_ids=[c["child"]["id"] for c in cases if c.get("child")],
+        detail={"scope": "level_drilldown", "fields": []},
+    )
+    return {"learners": learners}
 
 
 @admin_router.get("/alerts")

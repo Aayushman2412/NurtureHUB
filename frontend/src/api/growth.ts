@@ -190,6 +190,37 @@ export const getAdminGrowthSummary = (
 ): Promise<{ rows: GrowthSummaryRow[]; mock: boolean }> =>
   client.get('/api/admin/growth/summary', { params: filterParams(filters) }).then(r => r.data);
 
+/** One learner in the level drill-down: where they work and their adoptions
+ *  rolled up (GET /api/admin/growth/levels — counts only, never demo values). */
+export interface LevelLearner {
+  id: number;
+  name: string | null;
+  state_id: number | null;
+  state: string | null;
+  district_id: number | null;
+  district: string | null;
+  block_id: number | null;
+  block: string | null;
+  mothers: number;
+  /** Mothers with no baby on record yet. */
+  pregnant: number;
+  dropped: number;
+  babies: number;
+  types: { anc: number; pnc_lt5: number; pnc_ge5: number };
+  /** Forms the programme rules expect, and the ones done, over the cases whose expected count is known. */
+  forms_expected: number;
+  forms_done: number;
+  /** Babies with a latest weight or length on record. */
+  measured: number;
+  /** Babies whose latest measurement is moderately or severely low. */
+  underweight: number;
+  stunted: number;
+  wasted: number;
+}
+
+export const getGrowthLevels = (): Promise<{ learners: LevelLearner[] }> =>
+  client.get('/api/admin/growth/levels').then(r => r.data);
+
 export const getGrowthSummaryFilters = (): Promise<GrowthSummaryFilterOptions> =>
   client.get('/api/admin/growth/summary/filters').then(r => r.data);
 

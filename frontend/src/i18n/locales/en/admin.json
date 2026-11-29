@@ -25,7 +25,8 @@
       "learners": "Learners",
       "dataProtection": "Data Protection",
       "faltering": "Faltering Cases",
-      "team": "Team accounts"
+      "team": "Team accounts",
+      "levels": "State to case"
     },
     "selectProject": "Select project",
     "stateBadge": "State",
@@ -448,5 +449,63 @@
     "added": "{{name}} can now sign in.",
     "addFailed": "Could not add the account.",
     "saveFailed": "Could not save the change."
+  },
+  "levels": {
+    "title": "State, district, block, learner",
+    "subtitle": "How each place is doing. Open a state, then a district, a block, a learner and one case.",
+    "loading": "Adding up every learner's adoptions…",
+    "loadFailed": "Could not load the figures. Try again.",
+    "where": "Where you are",
+    "allStates": "All states",
+    "notSet": "Place not on record",
+    "heading": {
+      "state": "States",
+      "district": "Districts",
+      "block": "Blocks",
+      "learner": "Learners"
+    },
+    "name": {
+      "state": "State",
+      "district": "District",
+      "block": "Block",
+      "learner": "Learner"
+    },
+    "col": {
+      "learners": "Learners with adoptions",
+      "mothers": "Mothers",
+      "babies": "Babies",
+      "forms": "Forms done",
+      "measured": "Babies measured",
+      "underweight": "Underweight",
+      "stunted": "Stunted",
+      "wasted": "Wasted",
+      "stuntedWasted": "Stunted · wasted"
+    },
+    "ofAll": "of {{n}} learners",
+    "mothersHint": "{{pregnant}} pregnant · {{dropped}} dropped out",
+    "typesHint": "ANC {{anc}} · <6M {{lt}} · ≥6M {{ge}}",
+    "formsHint": "{{done}} of {{expected}} expected",
+    "ofExpected": "of {{n}}",
+    "ofMeasured": "moderate or severe, of {{n}} measured",
+    "activeOnly": "Only learners with adoptions",
+    "empty": "No one here yet.",
+    "noLearner": "This learner is not in this place.",
+    "noCases": "No babies on record for this learner yet.",
+    "pregnantOnly": "{{n}} pregnant mothers: their babies appear here after delivery.",
+    "contact": "Contact the learner:",
+    "msg": "Hi {{learner}}, I am {{sender}} from EduPoshan. I am going through your adoptions. Could we talk for a few minutes about how the visits are going?",
+    "msg_team": "Hi {{learner}}, this is the EduPoshan team. We are going through your adoptions. Could we talk for a few minutes about how the visits are going?",
+    "case": {
+      "case": "Mother / baby",
+      "type": "Adoption type",
+      "wfa": "Weight-for-age (latest)",
+      "lfa": "Length-for-age (latest)",
+      "wfl": "Weight-for-length (latest)"
+    },
+    "type": {
+      "anc": "ANC",
+      "pnc_lt5": "PNC under 6 months",
+      "pnc_ge5": "PNC 6 months or older"
+    }
   }
 }

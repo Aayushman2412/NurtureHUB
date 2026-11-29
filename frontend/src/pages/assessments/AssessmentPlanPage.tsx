@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   ListChecks,
   Plus,
+  Share2,
 } from 'lucide-react';
 import { Alert, Badge, Button, Card, PageLoader, ProgressRing, Tabs } from '../../components/ui';
 import { cn } from '../../utils/cn';
@@ -18,6 +19,9 @@ import {
   DEFAULT_DISPLAY,
   DEFAULT_VERDICTS,
   PROTEIN_HIGH_TOTAL_G,
+  PROTEIN_REPEAT_DAYS,
+  PROTEIN_TARGET_HQ_G,
+  PROTEIN_TARGET_TOTAL_G,
   findVerdict,
   resolveDisplay,
   resolveQuestionDisplay,
@@ -256,6 +260,7 @@ const AssessmentPlanPage: React.FC = () => {
               })}
             </Alert>
           )}
+          <ProteinAction total={summary.protein.total24} hq={summary.protein.hq24} assessedOn={resp.assessment_date} />
         </Card>
       )}
 
@@ -382,6 +387,51 @@ const AssessmentPlanPage: React.FC = () => {
       </div>
       )}
     </div>
+  );
+};
+
+const DAY_MS = 86_400_000;
+const plusDays = (iso: string, n: number) =>
+  new Date(Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
+
+/**
+ * What the worker does next about the mother's protein (review of 14 Nov
+ * 2026: "if it is less than 80 grams … or less than 40 of high quality
+ * protein then … show the video … share the recipes on WhatsApp … after 15
+ * days fill the protein form again"). Below either target: the action and
+ * the date of the next form. Both met: one more such form ends the protein
+ * form for good (the LAP needs two in a row).
+ */
+const ProteinAction: React.FC<{ total: number; hq: number; assessedOn: string }> = ({ total, hq, assessedOn }) => {
+  const { t, i18n } = useTranslation('assessments');
+  const next = formatDisplayDate(plusDays(assessedOn, PROTEIN_REPEAT_DAYS), i18n.language);
+  const met = total >= PROTEIN_TARGET_TOTAL_G && hq >= PROTEIN_TARGET_HQ_G;
+  if (met) {
+    return (
+      <Alert variant="success" title={t('plan.proteinMetTitle')} className="mt-4">
+        {t('plan.proteinMetBody', { date: next })}
+      </Alert>
+    );
+  }
+  const share = `https://wa.me/?text=${encodeURIComponent(t('plan.proteinShareText'))}`;
+  return (
+    <Alert variant="warning" title={t('plan.proteinActionTitle')} className="mt-4">
+      <p>{t('plan.proteinActionGap', { total, hq, totalTarget: PROTEIN_TARGET_TOTAL_G, hqTarget: PROTEIN_TARGET_HQ_G })}</p>
+      <ol className="mt-2 list-decimal space-y-1 pl-5">
+        <li>{t('plan.proteinStepVideo')}</li>
+        <li>{t('plan.proteinStepShare')}</li>
+        <li>{t('plan.proteinStepRepeat', { date: next })}</li>
+      </ol>
+      <a
+        href={share}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg bg-success-600 px-4 text-sm font-semibold text-white hover:bg-success-700"
+      >
+        <Share2 className="size-4" aria-hidden />
+        {t('plan.proteinShare')}
+      </a>
+    </Alert>
   );
 };
 
