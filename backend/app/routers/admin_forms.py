@@ -530,6 +530,16 @@ def list_forms(db: Session = Depends(get_db)):
     return out
 
 
+@router.get("/lap-protocol")
+def lap_protocol():
+    """The LAP's numbers for the admin "LAP flow" chart — read from the code
+    that applies them (app/lap_summary.py), so the chart is the running rule.
+    No patient data."""
+    from app.lap_summary import lap_summary
+
+    return lap_summary()
+
+
 @router.get("/form-catalog")
 def download_form_catalog(project: Optional[str] = None, db: Session = Depends(get_db)):
     """Every question of every form in one workbook, with its rules.

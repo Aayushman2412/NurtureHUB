@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import {
   LayoutDashboard, FileText, Video, ClipboardList, LogOut, MapPin, ChevronDown, Building2, Sun, Moon,
   MonitorPlay, GraduationCap, Radio, Activity, Table2, FileSpreadsheet, Menu,
-  DatabaseZap, Users, ShieldCheck, ChartNoAxesCombined, TrendingDown, UserCog, Layers,
+  DatabaseZap, Users, ShieldCheck, ChartNoAxesCombined, TrendingDown, UserCog, Layers, Workflow,
 } from 'lucide-react';
 import { getAdminRole } from '../../lib/adminRole';
 import { useAuth } from '../../context/AuthContext';
@@ -37,6 +37,7 @@ const navGroups = [
     { to: '/admin/results', icon: GraduationCap, key: 'results', end: false },
   ] },
   { key: 'field', items: [
+    { to: '/admin/lap', icon: Workflow, key: 'lap', end: false },
     { to: '/admin/form-builder', icon: FileText, key: 'formBuilder', end: false },
     { to: '/admin/levels', icon: Layers, key: 'levels', end: false },
     { to: '/admin/growth', icon: Activity, key: 'growthMonitor', end: false },

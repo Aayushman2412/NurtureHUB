@@ -26,7 +26,8 @@
       "dataProtection": "डेटा सुरक्षा",
       "faltering": "कमज़ोर वृद्धि वाले केस",
       "team": "टीम खाते",
-      "levels": "राज्य से केस तक"
+      "levels": "राज्य से केस तक",
+      "lap": "LAP प्रवाह"
     },
     "selectProject": "प्रोजेक्ट चुनें",
     "stateBadge": "राज्य",
