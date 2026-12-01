@@ -28,6 +28,30 @@ export const adminSaveForm = (
 ): Promise<FormDefinition> =>
   client.put(`/api/admin/forms/${formKey}`, payload).then(r => r.data);
 
+/** Download a step-by-step form as an editable Excel sheet (one row per answer option). */
+export const adminDownloadFormExcel = async (formKey: FormKey, version?: number): Promise<void> => {
+  const res = await client.get(`/api/admin/forms/${formKey}/excel`, {
+    responseType: 'blob',
+    params: version ? { version } : undefined,
+  });
+  const url = URL.createObjectURL(res.data as Blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = `${formKey}-questions${version ? `-v${version}` : ''}.xlsx`;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+};
+
+/** Upload an edited sheet: it becomes a new (not default) version. Resolves to its number. */
+export const adminUploadFormExcel = async (formKey: FormKey, file: File): Promise<{ version_number: number }> => {
+  const body = new FormData();
+  body.append('file', file);
+  const res = await client.post(`/api/admin/forms/${formKey}/excel`, body);
+  return res.data;
+};
+
 /**
  * Download a form as a template zip: form.json (re-importable definition),
  * media-manifest.csv (every image/video link + where it's used) and assets/

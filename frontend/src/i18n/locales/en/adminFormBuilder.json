@@ -153,5 +153,15 @@
     "modeNewN": "Save as a new version (v{{n}})",
     "modeNewHint": "Cuts a new version number, so projects can be pinned to the old one or the new one. Use this for a deliberate revision of the questionnaire.",
     "amended": "Version {{n}} updated — the change is recorded in its history."
+  },
+  "excel": {
+    "download": "Download as Excel",
+    "upload": "Upload Excel",
+    "imported": "Imported as version {{n}}. Open it to check, then make it the default or pin it to a project.",
+    "importFailed": "Could not import the sheet.",
+    "downloadFailed": "Could not download the sheet.",
+    "problemsTitle": "The sheet needs fixing",
+    "close": "Close",
+    "problemsHint": "Fix these rows in Excel and upload again. Nothing was saved."
   }
 }

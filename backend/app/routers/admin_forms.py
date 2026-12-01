@@ -1135,6 +1135,67 @@ async def _store_upload(file: UploadFile, allowed: set, subdir: str) -> Dict[str
     return {"url": url}
 
 
+@router.get("/forms/{form_key}/excel")
+def export_form_excel(form_key: str, version: Optional[int] = None, db: Session = Depends(get_db)):
+    """A flow form as an editable Excel sheet (review of 30 Nov 2026): one row
+    per answer option, with verdicts, clips and branching — the team edits it
+    and uploads it back with POST below. ``?version=N`` for a history version."""
+    from app import form_excel
+
+    definition = _get_definition(db, form_key)
+    if definition.builder_type != "flow":
+        raise HTTPException(status_code=400, detail="Only step-by-step (flow) forms can be edited as Excel")
+    chosen = _version_or_404(db, form_key, version) if version is not None else None
+    schema = (chosen.schema_json if chosen else definition.schema_json) or {}
+    buffer = io.BytesIO()
+    form_excel.build_workbook(definition.title or form_key, schema).save(buffer)
+    buffer.seek(0)
+    suffix = f"-v{version}" if version is not None else ""
+    return StreamingResponse(
+        buffer,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="{form_key}-questions{suffix}.xlsx"'},
+    )
+
+
+@router.post("/forms/{form_key}/excel")
+async def import_form_excel(
+    form_key: str,
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    admin_email: str = Depends(get_admin_email),
+):
+    """Upload the sheet: it becomes a NEW version of the form (not the default —
+    an admin reviews it in the builder and makes it the default or pins it).
+    Every problem comes back with its Excel row, so the sheet can be fixed in one go."""
+    from app import form_excel
+
+    definition = _get_definition(db, form_key)
+    if definition.builder_type != "flow":
+        raise HTTPException(status_code=400, detail="Only step-by-step (flow) forms can be imported from Excel")
+    current = definition.schema_json or {}
+    grids = [n.get("title") or n.get("id") for n in (current.get("nodes") or {}).values()
+             if n.get("kind") in ("matrix", "info")]
+    if grids:
+        raise HTTPException(status_code=400, detail=(
+            "This form has food grids or info blocks (" + ", ".join(grids[:5]) + "), which a sheet cannot hold — "
+            "edit it in the Form Builder instead"))
+    data = await file.read()
+    if len(data) > 5 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="The Excel file is larger than 5 MB")
+    try:
+        schema = form_excel.schema_from_rows(form_excel.read_workbook(data), current)
+    except form_excel.SheetError as exc:
+        raise HTTPException(status_code=400, detail={"message": "The sheet has problems", "problems": exc.problems[:50]})
+    schema = _validate_schema("flow", schema)
+    version = _create_version(
+        db, definition, schema, created_on=date.today(),
+        description=f"Imported from Excel ({(file.filename or 'sheet')[:80]})",
+        admin_email=admin_email, make_default=False,
+    )
+    return _serialize_version(version, definition, include_schema=False)
+
+
 @router.post("/forms/assets")
 async def upload_form_asset(file: UploadFile = File(...)):
     """Store an option image/GIF or action video; returns its /uploads/... URL."""

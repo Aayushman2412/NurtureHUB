@@ -25,6 +25,7 @@ import {
 import { FORM_KEYS, type FormKey } from '../../../lib/flowTypes';
 import { Alert, Badge, Button, Card, Modal, PageHeader, Skeleton, Spinner } from '../../../components/ui';
 import { useToast } from '../../../context/ToastContext';
+import ExcelFormButtons from './ExcelFormButtons';
 import { cn } from '../../../utils/cn';
 
 interface ProgramDistrict {
@@ -181,6 +182,9 @@ const FormVersionsPage: React.FC = () => {
             <Button variant="outline" iconLeft={<ArrowLeft className="size-4" />} onClick={() => navigate('/admin/form-builder')}>
               {t('versions.backToHub')}
             </Button>
+            {data?.builder_type === 'flow' && formKey && (FORM_KEYS as readonly string[]).includes(formKey) && (
+              <ExcelFormButtons formKey={formKey as FormKey} onImported={() => setReloadTick(x => x + 1)} />
+            )}
             <Button
               variant="primary"
               iconLeft={<Plus className="size-4" />}
