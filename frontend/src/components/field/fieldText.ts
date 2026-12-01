@@ -5,6 +5,7 @@
 import type { TFunction } from 'i18next';
 import { formRunUrl, type FormCode } from '../../api/today';
 import { flowString } from '../../lib/careFlow';
+import { AGE_IN_DAYS_UP_TO, ageParts } from '../../lib/growthChart';
 
 /** A visit's forms in the order they are filled: weigh and measure first. */
 export const FORM_ORDER: FormCode[] = ['gm', 'bf', 'cf', 'anc', 'protein'];
@@ -43,12 +44,19 @@ export const localIso = (offsetDays = 0): string => {
 
 export const isTomorrow = (ymd: string): boolean => ymd === localIso(1);
 
-/** "5 mo", "3 weeks", "12 days" — a baby's age in one short word. */
+/** "12 days", "3 months 5 days", "1 year 1 month" — exact, never "3.5 months"
+ *  (review of 30 Nov 2026: "up to 28 days … days … has to be actual precise
+ *  month and days"). */
 export const ageShort = (days: number | null | undefined, t: TFunction): string | null => {
   if (days == null || days < 0) return null;
-  if (days < 14) return t('field.age.days', { count: days });
-  if (days < 98) return t('field.age.weeks', { count: Math.round(days / 7) });
-  return t('field.ageMonths', { count: Math.floor(days / 30.4375) });
+  if (days <= AGE_IN_DAYS_UP_TO) return t('field.age.days', { count: days });
+  // Calendar months counted to today, so it never reads "5 months 30 days".
+  const p = ageParts(days, localIso());
+  return [
+    p.years ? t('field.age.years', { count: p.years }) : '',
+    p.months ? t('field.age.months', { count: p.months }) : '',
+    p.days ? t('field.age.days', { count: p.days }) : '',
+  ].filter(Boolean).join(' ');
 };
 
 /** The person a visit is about: the baby by name, else the mother. */

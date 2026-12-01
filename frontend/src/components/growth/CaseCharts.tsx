@@ -200,7 +200,9 @@ export const ActivityComparisonChart: React.FC<ActivityChartProps> = ({ groups, 
                     fontSize={12.5}
                     className={cn('fill-current tabular-nums', v == null ? 'text-ink-faint' : 'text-ink-muted')}
                   >
-                    {v == null ? '—' : pct != null ? `${v}|${pct}` : v}
+                    {/* "16/26 · 62%": the count of the due ones, and a percent sign
+                        (review of 30 Nov 2026: "if you don't put percentage, how would I know"). */}
+                    {v == null ? '—' : pct != null ? `${v}/${g.block.expected ?? '—'} · ${pct}%` : v}
                   </text>
                 </g>
               );
@@ -219,13 +221,21 @@ interface OutcomeChartProps {
   /** Metric legend text (full names for the tooltip-less SVG legend). */
   legend: { wfaz: string; hfaz: string; wfhz: string };
   visitLabels: { bv: string; av: string; lv: string };
+  /** The visits' names for the legend: birth, adoption, last visit. */
+  visitNames?: { bv: string; av: string; lv: string };
   /** Which way the z axis runs, spelled out under the plot. */
   direction: { negative: string; positive: string };
   svgRef: React.RefObject<SVGSVGElement | null>;
 }
 
 /** Horizontal bars left/right of a central 0 line; one colour per metric. */
-export const OutcomeDivergingChart: React.FC<OutcomeChartProps> = ({ outcomes, legend, visitLabels, direction, svgRef }) => {
+/** Each bar coloured by its visit (review of 30 Nov 2026: "this looks all same
+ *  to me … last visit green, adoption visit orange, birth visit some other
+ *  colour"). Theme colours: the default palette is switched off here, which
+ *  is why the old sky/violet/teal classes drew black. */
+const VISIT_CLS: Record<keyof ZTriplet, string> = { bv: 'fill-gray-400', av: 'fill-amber-500', lv: 'fill-success-500' };
+
+export const OutcomeDivergingChart: React.FC<OutcomeChartProps> = ({ outcomes, legend, visitLabels, visitNames, direction, svgRef }) => {
   const W = 380;
   const LABEL_W = 62;
   const TOP = 40; // legend + axis labels
@@ -266,12 +276,12 @@ export const OutcomeDivergingChart: React.FC<OutcomeChartProps> = ({ outcomes, l
   return (
     <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="w-full">
       {/* legend */}
-      {metrics.map((m, i) => (
-        <g key={m.key} transform={`translate(${x0 + i * 82}, 4)`}>
-          <title>{m.label}</title>
-          <rect width={13} height={13} rx={2} className={m.cls} />
+      {visits.map((v, i) => (
+        <g key={v} transform={`translate(${x0 + i * 104}, 4)`}>
+          <title>{visitNames?.[v] ?? visitLabels[v]}</title>
+          <rect width={13} height={13} rx={2} className={VISIT_CLS[v]} />
           <text x={17} y={11.5} fontSize={14} className="fill-current text-ink-muted">
-            {m.short}
+            {visitNames?.[v] ?? visitLabels[v]}
           </text>
         </g>
       ))}
@@ -312,7 +322,7 @@ export const OutcomeDivergingChart: React.FC<OutcomeChartProps> = ({ outcomes, l
                         width={Math.max(1.5, Math.abs(sx(z) - cx))}
                         height={BAR_H}
                         rx={2}
-                        className={m.cls}
+                        className={VISIT_CLS[v]}
                       />
                       {/* clamp the label inside the plot so extreme z (clamped
                           at ±4) neither collides with row labels nor clips */}

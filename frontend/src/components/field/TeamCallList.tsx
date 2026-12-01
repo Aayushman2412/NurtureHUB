@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, ChevronDown, Phone, PhoneCall } from 'lucide-react';
+import { Check, ChevronDown, MessageCircle, PhoneCall } from 'lucide-react';
 import { getMyTeam, type MyTeamRow } from '../../api/myWork';
+import { waLink } from '../../lib/whatsapp';
 import { buttonClasses, Card } from '../ui';
 import { cn } from '../../utils/cn';
 
@@ -71,9 +72,12 @@ const TeamCallList: React.FC = () => {
                 <span className="block truncate font-semibold text-ink">{r.name}</span>
                 <Reasons r={r} />
               </span>
-              {r.phone && (
-                <a href={`tel:${r.phone}`} className={buttonClasses('outline', 'sm', 'shrink-0')} aria-label={t('field.team.call', { name: r.name })}>
-                  <Phone className="size-4" />{t('field.team.callShort')}
+              {/* WhatsApp, not a phone call (review of 30 Nov 2026: "most of the
+                  time we don't call, it's WhatsApp message"); WhatsApp has its own call button. */}
+              {waLink(r.phone) && (
+                <a href={waLink(r.phone, t('field.team.waText', { name: r.name })) ?? undefined} target="_blank" rel="noopener noreferrer"
+                  className={buttonClasses('outline', 'sm', 'shrink-0')} aria-label={t('field.team.whatsapp', { name: r.name })}>
+                  <MessageCircle className="size-4 text-[#128C7E]" />{t('field.team.whatsappShort')}
                 </a>
               )}
             </li>

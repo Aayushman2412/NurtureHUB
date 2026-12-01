@@ -19,6 +19,7 @@ import { resolveAssetUrl } from '../../lib/flowGraph';
 import type { FlatField } from '../../lib/flowTypes';
 import { isExclusiveOption, OTHER_OPTION_VALUE } from '../../lib/flowTypes';
 import { useToast } from '../../context/ToastContext';
+import { shrinkPhoto } from '../../lib/shrinkPhoto';
 
 export interface FlatFieldInputProps {
   field: FlatField;
@@ -119,9 +120,12 @@ const FlatFieldInput: React.FC<FlatFieldInputProps> = ({
     onChange([...current.filter(v => !exclusiveValues.has(v)), optionValue]);
   };
 
-  const handleFile = async (file: File | undefined) => {
-    if (!file) return;
+  const handleFile = async (picked: File | undefined) => {
+    if (!picked) return;
     setUploading(true);
+    // Shrunk on the phone first, online or offline (review of 30 Nov 2026:
+    // "if the application can automatically adjust it … one less step").
+    const file = await shrinkPhoto(picked);
     try {
       const { url } = await uploadLearnerMedia(file);
       onChange(url);

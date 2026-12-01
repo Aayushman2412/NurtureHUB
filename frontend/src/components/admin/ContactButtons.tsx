@@ -1,28 +1,22 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MessageCircle, Phone } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 import { getLearnerContact, type LearnerContact } from '../../api/adminLearners';
 import { useToast } from '../../context/ToastContext';
+import { waLink } from '../../lib/whatsapp';
 import { cn } from '../../utils/cn';
 
 /** Contacts fetched once per page view: a monitor often messages the same learner twice. */
 const cache = new Map<number, LearnerContact>();
 
-/** "98765 43210" or "+91 98765…" → "919876543210" for wa.me and tel: (India unless a code is given). */
-const toIntl = (phone: string | null | undefined): string | null => {
-  const digits = (phone ?? '').replace(/\D/g, '');
-  if (digits.length === 10) return `91${digits}`;
-  if (digits.length === 12 && digits.startsWith('91')) return digits;
-  if (digits.length === 11 && digits.startsWith('0')) return `91${digits.slice(1)}`;
-  return digits.length >= 10 ? digits : null;
-};
-
 /**
- * WhatsApp and Call for one learner (review of 29 Nov 2026, for the batch
- * monitors and the call team): WhatsApp opens the monitor's own WhatsApp with
- * a ready message — sent from her, not from EduPoshan, so it needs no Meta
- * template — and Call opens the phone's dialler. The number is fetched on the
- * tap, so phone numbers are never part of the page's data.
+ * WhatsApp for one learner (review of 29 Nov 2026, for the batch monitors and
+ * the call team): it opens the monitor's own WhatsApp with a ready message —
+ * sent from her, not from EduPoshan, so it needs no Meta template. No direct
+ * Call button any more (review of 30 Nov 2026, Dr Rupal: "even the call should
+ * be WhatsApp call only … we can avoid that direct call"): WhatsApp has its own
+ * call button. The number is fetched on the tap, so phone numbers are never
+ * part of the page's data.
  */
 const ContactButtons: React.FC<{
   learnerId: number;
@@ -49,37 +43,28 @@ const ContactButtons: React.FC<{
     }
   };
 
-  const open = async (kind: 'whatsapp' | 'call') => {
+  const open = async () => {
     // A window opened after an await is blocked as a pop-up: open it on the tap.
-    const win = kind === 'whatsapp' ? window.open('', '_blank') : null;
+    const win = window.open('', '_blank');
     setBusy(true);
     const c = await contact();
     setBusy(false);
-    const number = toIntl(c?.phone);
-    if (!c || !number) {
+    const text = c ? message({ learner: c.name ?? '', sender: c.sender ?? '', ...(c.sender ? {} : { context: 'team' as const }) }) : '';
+    const url = c ? waLink(c.phone, text) : null;
+    if (!c || !url) {
       win?.close();
       if (c) showToast(t('contact.noPhone', { name: c.name ?? '' }), 'warning');
       return;
     }
-    if (kind === 'call') {
-      window.location.href = `tel:+${number}`;
-      return;
-    }
-    const text = message({ learner: c.name ?? '', sender: c.sender ?? '', ...(c.sender ? {} : { context: 'team' as const }) });
-    const url = `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
     if (win) win.location.href = url; else window.location.href = url;
   };
 
-  const btn = 'inline-flex size-8 items-center justify-center rounded-md border border-border bg-surface hover:bg-surface-sunken disabled:opacity-50';
   return (
-    <span className={cn('inline-flex gap-1.5 align-middle', className)}>
-      <button type="button" disabled={busy} onClick={() => void open('whatsapp')}
-        title={t('contact.whatsapp')} aria-label={t('contact.whatsapp')} className={cn(btn, 'text-[#128C7E]')}>
+    <span className={cn('inline-flex align-middle', className)}>
+      <button type="button" disabled={busy} onClick={() => void open()}
+        title={t('contact.whatsapp')} aria-label={t('contact.whatsapp')}
+        className="inline-flex size-8 items-center justify-center rounded-md border border-border bg-surface text-[#128C7E] hover:bg-surface-sunken disabled:opacity-50">
         <MessageCircle className="size-4" />
-      </button>
-      <button type="button" disabled={busy} onClick={() => void open('call')}
-        title={t('contact.call')} aria-label={t('contact.call')} className={cn(btn, 'text-primary-ink')}>
-        <Phone className="size-4" />
       </button>
     </span>
   );

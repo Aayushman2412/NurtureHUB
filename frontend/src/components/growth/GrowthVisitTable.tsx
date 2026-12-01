@@ -4,7 +4,7 @@ import { AlertTriangle } from 'lucide-react';
 import type { GrowthVisitDetail } from '../../api/growth';
 import type { EntryChecks } from '../../api/growthStatus';
 import { formatAge } from '../../lib/growthChart';
-import { percentileOf, TONE_CLASSES, toneOf } from '../../lib/babyStatus';
+import { percentileOf, TONE_CLASSES, toneOf, wflToneOf } from '../../lib/babyStatus';
 import { cn } from '../../utils/cn';
 
 /** A percentile in its traffic-light colour, or a dash. */
@@ -15,6 +15,14 @@ const Pct: React.FC<{ z: number | null | undefined }> = ({ z }) => {
     : <span className={cn('font-semibold tabular-nums', TONE_CLASSES[tone].text)}>P{pct}</span>;
 };
 
+/** Weight-for-length as a z-score (review of 30 Nov 2026: "for SAM it will be
+ *  z-score … below −3 that child needs to go to NRC"), in its WHO colour. */
+const Z: React.FC<{ z: number | null | undefined }> = ({ z }) => {
+  const tone = wflToneOf(z);
+  return z == null || !tone ? <span className="text-ink-faint">—</span>
+    : <span className={cn('font-semibold tabular-nums', TONE_CLASSES[tone].text)}>{z > 0 ? '+' : z < 0 ? '−' : ''}{Math.abs(z).toFixed(1)}</span>;
+};
+
 /** The measurement checks flagged when this visit's growth check was saved
  *  (visit protocol, Nov 2026; app/growth_entry_checks.py), and whether the
  *  worker confirmed the value — for whoever reads the numbers next. */
@@ -23,7 +31,7 @@ const CheckRow: React.FC<{ checks: EntryChecks }> = ({ checks }) => {
   const refer = checks.flags.some(f => f.action === 'refer_today');
   return (
     <tr>
-      <td colSpan={6} className={cn('border-l-[3px] bg-surface-sunken px-3 py-1.5 text-xs text-ink',
+      <td colSpan={7} className={cn('border-l-[3px] bg-surface-sunken px-3 py-1.5 text-xs text-ink',
         refer ? 'border-l-error-500' : 'border-l-amber-500')}>
         <AlertTriangle className={cn('mr-1 inline size-3.5 align-[-2px]', refer ? 'text-error-600' : 'text-amber-600')} />
         <span className="font-semibold">{t('visitTable.check.label')}:</span>{' '}
@@ -56,7 +64,8 @@ const GrowthVisitTable: React.FC<{ visits: GrowthVisitDetail[]; className?: stri
             <th className="px-2 py-2 text-right font-semibold">{t('visitTable.weight')}</th>
             <th className="px-2 py-2 text-right font-semibold">{t('visitTable.length')}</th>
             <th className="px-2 py-2 text-right font-semibold">{t('visitTable.wfa')}</th>
-            <th className="px-3 py-2 text-right font-semibold">{t('visitTable.lfa')}</th>
+            <th className="px-2 py-2 text-right font-semibold">{t('visitTable.lfa')}</th>
+            <th className="px-3 py-2 text-right font-semibold">{t('visitTable.wflz')}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
@@ -64,11 +73,12 @@ const GrowthVisitTable: React.FC<{ visits: GrowthVisitDetail[]; className?: stri
             <React.Fragment key={v.date}>
               <tr>
                 <td className="whitespace-nowrap px-3 py-1.5 tabular-nums text-ink">{v.date.split('-').reverse().join('/')}</td>
-                <td className="whitespace-nowrap px-2 py-1.5 text-ink-muted">{v.age_days != null ? formatAge(v.age_days) : '—'}</td>
+                <td className="whitespace-nowrap px-2 py-1.5 text-ink-muted">{v.age_days != null ? formatAge(v.age_days, v.date) : '—'}</td>
                 <td className="px-2 py-1.5 text-right tabular-nums text-ink">{v.weight ?? '—'}</td>
                 <td className="px-2 py-1.5 text-right tabular-nums text-ink">{v.length ?? '—'}</td>
                 <td className="px-2 py-1.5 text-right"><Pct z={v.z?.wfaz} /></td>
-                <td className="px-3 py-1.5 text-right"><Pct z={v.z?.hfaz} /></td>
+                <td className="px-2 py-1.5 text-right"><Pct z={v.z?.hfaz} /></td>
+                <td className="px-3 py-1.5 text-right"><Z z={v.z?.wfhz} /></td>
               </tr>
               {!!v.checks?.flags.length && <CheckRow checks={v.checks} />}
             </React.Fragment>

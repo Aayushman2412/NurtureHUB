@@ -134,7 +134,14 @@
     "doingWellSub": "Steps already being done as per LAP — acknowledge these with the mother.",
     "doingWellEmpty": "Nothing was recorded as per LAP in this assessment.",
     "needsAttentionEmpty": "Everything in this assessment was as per LAP — nothing to work on.",
-    "savedTitle": "Saved"
+    "savedTitle": "Saved",
+    "clips": {
+      "send_one": "Send the video to the mother on WhatsApp",
+      "send_other": "Send all {{count}} videos to the mother on WhatsApp",
+      "intro": "Namaste {{name}}, here are the short videos for the points we talked about today. Please watch them at home:",
+      "noPhone": "No mobile number on file for this mother.",
+      "failed": "Could not open WhatsApp. Try again."
+    }
   },
   "checks": {
     "titleWeight": "Check this weight",

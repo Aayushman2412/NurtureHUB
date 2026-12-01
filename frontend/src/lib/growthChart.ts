@@ -318,14 +318,91 @@ export const clipStandards = (
   return [...before, ...inside, ...after];
 };
 
-/** Format an age in days for tooltips: "12 d", "6 wk", "8 mo". */
-export const formatAge = (ageDays: number): string => {
-  if (ageDays < 14) return `${ageDays} d`;
-  if (ageDays < 98) {
-    const weeks = Math.round(ageDays / 7);
-    return `${weeks} wk`;
+/** How much of a baby's life a chart shows (review of 30 Nov 2026: "one week,
+ *  two weeks, four weeks, one month … adjusted as per the particular state of
+ *  that case"). `all` is birth to the latest visit. */
+export type ChartWindow = 'all' | 14 | 28 | 91;
+export const CHART_WINDOWS: readonly ChartWindow[] = ['all', 91, 28, 14];
+
+/** How many recent checks the opening window is fitted to. */
+const RECENT_CHECKS = 4;
+
+/** The window a baby's chart opens on: its whole life while under two months
+ *  (in days, then weeks); after that the smallest of 2 weeks / 4 weeks /
+ *  3 months that holds the last four checks — so the recent rise or fall is
+ *  wide enough to see. `ages` are the measured visits' ages, newest first. */
+export const defaultWindow = (ages: number[]): ChartWindow => {
+  const latest = ages[0];
+  if (latest == null || latest <= 61) return 'all';
+  const span = latest - ages[Math.min(RECENT_CHECKS, ages.length) - 1];
+  return ([14, 28, 91] as const).find(w => w >= span + 4) ?? 'all';
+};
+
+/** The age domain for a window ending just after the latest visit. */
+export const windowDomain = (full: [number, number], latestAgeDays: number | null, w: ChartWindow): [number, number] => {
+  if (w === 'all' || latestAgeDays == null) return full;
+  const hi = Math.min(full[1], latestAgeDays + Math.max(2, Math.round(w / 10)));
+  return [Math.max(0, hi - w - Math.max(2, Math.round(w / 10))), hi];
+};
+
+/** Ticks and unit for any age span: days up to a month, weeks up to ~6½ months, months beyond. */
+export const spanTicks = (domain: [number, number]): { unit: AgeUnit; ticks: { value: number; label: string }[] } => {
+  const [lo, hi] = domain;
+  const span = hi - lo;
+  const ticks: { value: number; label: string }[] = [];
+  if (span <= DAYS_AXIS_LIMIT) {
+    const step = span <= 15 ? 1 : 2;
+    for (let d = Math.ceil(lo / step) * step; d <= hi; d += step) ticks.push({ value: d, label: `${d}` });
+    return { unit: 'days', ticks };
   }
-  const months = ageDays / DAYS_PER_MONTH;
-  const rounded = Math.round(months * 2) / 2;
-  return `${rounded % 1 === 0 ? rounded : rounded.toFixed(1)} mo`;
+  if (span <= 200) {
+    const every = span / 7 > 16 ? 2 : 1;
+    for (let wk = Math.ceil(lo / 7); wk * 7 <= hi; wk += 1) ticks.push({ value: wk * 7, label: wk % every === 0 ? `${wk}` : '' });
+    return { unit: 'weeks', ticks };
+  }
+  for (let m = Math.ceil(lo / DAYS_PER_MONTH); m * DAYS_PER_MONTH <= hi; m += 1) {
+    ticks.push({ value: m * DAYS_PER_MONTH, label: `${m}` });
+  }
+  return { unit: 'months', ticks };
+};
+
+/** Ages up to this many days are written in days alone. */
+export const AGE_IN_DAYS_UP_TO = 28;
+
+export interface AgeParts { years: number; months: number; days: number }
+
+/**
+ * An age as whole years, months and days (review of 30 Nov 2026, Dr Rupal:
+ * "decimal will be very confusing … it has to be actual precise month and
+ * days"). With the date the age was on, months are calendar months counted
+ * from the birthday; without it, average months of 30.44 days.
+ */
+export const ageParts = (ageDays: number, onIso?: string | null): AgeParts => {
+  const days = Math.max(0, Math.round(ageDays));
+  if (onIso) {
+    const on = new Date(`${onIso.slice(0, 10)}T00:00:00Z`);
+    if (!Number.isNaN(on.getTime())) {
+      const dob = new Date(on.getTime() - days * 86_400_000);
+      let months = (on.getUTCFullYear() - dob.getUTCFullYear()) * 12 + on.getUTCMonth() - dob.getUTCMonth();
+      if (on.getUTCDate() < dob.getUTCDate()) months -= 1;
+      const anchor = new Date(Date.UTC(dob.getUTCFullYear(), dob.getUTCMonth() + months, dob.getUTCDate()));
+      const rest = Math.round((on.getTime() - anchor.getTime()) / 86_400_000);
+      return { years: Math.floor(months / 12), months: months % 12, days: rest };
+    }
+  }
+  const months = Math.floor(days / DAYS_PER_MONTH);
+  return { years: Math.floor(months / 12), months: months % 12, days: days - Math.round(months * DAYS_PER_MONTH) };
+};
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** "6 days", "3 months 5 days", "1 year 1 month": never "3.5 mo", never "0 months". */
+export const formatAge = (ageDays: number, onIso?: string | null): string => {
+  if (ageDays <= AGE_IN_DAYS_UP_TO) return plural(Math.max(0, Math.round(ageDays)), 'day', 'days');
+  const { years, months, days } = ageParts(ageDays, onIso);
+  return [
+    years ? plural(years, 'year', 'years') : '',
+    months ? plural(months, 'month', 'months') : '',
+    days ? plural(days, 'day', 'days') : '',
+  ].filter(Boolean).join(' ');
 };

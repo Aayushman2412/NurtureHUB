@@ -15,6 +15,7 @@ import { cn } from '../../utils/cn';
 import { formNames, isTomorrow, localIso, shortDay, visitUrl, weekdayOf, whoLine } from './fieldText';
 import VisitRow from './VisitRow';
 import TeamCallList from './TeamCallList';
+import NutritionBadges from './NutritionBadges';
 import { TierBadge } from './MyBabiesGrowth';
 import MyProgress from './MyProgress';
 
@@ -76,6 +77,7 @@ const UrgentRow: React.FC<{ u: UrgentBaby }> = ({ u }) => {
             {/* Ordered by the priority score; its tier in words (visit protocol, Nov 2026). */}
             <TierBadge tier={u.priority?.tier} />
           </span>
+          <NutritionBadges grades={u.priority?.grades} faltering={u.priority?.faltering} className="mt-1" />
           <span className="block truncate text-xs text-ink-muted">{t('field.motherIs', { mother: u.mother_name })}</span>
         </span>
       </Link>

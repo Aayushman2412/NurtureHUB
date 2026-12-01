@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Baby, CalendarDays, ChevronRight, CircleCheck, CloudUpload, FileText, History, Info, ListTodo, Pencil, Plus } from 'lucide-react';
+import {
+  Baby, CalendarDays, ChevronRight, CircleCheck, CloudUpload, FileText, History, Info, ListTodo, MessageCircle, Pencil, Plus,
+} from 'lucide-react';
+import { waLink } from '../../lib/whatsapp';
 import { buttonClasses, Card, PageHeader, PageLoader, Tabs } from '../../components/ui';
 import { useTabParam } from '../../hooks/useTabParam';
 import LearnerMotherCard from '../../components/mothers/LearnerMotherCard';
@@ -133,10 +136,22 @@ const MotherDetailPage: React.FC = () => {
           .filter(Boolean).join(' · ')}
         backTo="/mothers"
         actions={(
-          <Link to={`/mothers/${motherId}/edit`} title={tf('field.mother.edit')} aria-label={tf('field.mother.edit')}
-            className={buttonClasses('outline', 'sm')}>
-            <Pencil className="size-4" /><span className="sr-only sm:not-sr-only">{tf('field.mother.edit')}</span>
-          </Link>
+          <span className="flex gap-2">
+            {/* The learner reaches the mother on WhatsApp, not by a phone call
+                (review of 30 Nov 2026: "even for learners … if they are going
+                to connect with mothers, better to go through WhatsApp"). */}
+            {waLink(mother.mobile) && (
+              <a href={waLink(mother.mobile, tf('field.mother.waText', { name: mother.mother_name })) ?? undefined}
+                target="_blank" rel="noopener noreferrer" title={tf('field.mother.whatsapp')} aria-label={tf('field.mother.whatsapp')}
+                className={buttonClasses('outline', 'sm')}>
+                <MessageCircle className="size-4 text-[#128C7E]" /><span className="sr-only sm:not-sr-only">WhatsApp</span>
+              </a>
+            )}
+            <Link to={`/mothers/${motherId}/edit`} title={tf('field.mother.edit')} aria-label={tf('field.mother.edit')}
+              className={buttonClasses('outline', 'sm')}>
+              <Pencil className="size-4" /><span className="sr-only sm:not-sr-only">{tf('field.mother.edit')}</span>
+            </Link>
+          </span>
         )}
       />
 

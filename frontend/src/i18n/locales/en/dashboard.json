@@ -261,7 +261,10 @@
       "about": "About the baby",
       "dob": "Date of birth",
       "birthWeight": "Birth weight",
-      "birthLength": "Birth length"
+      "birthLength": "Birth length",
+      "doRed_one": "What to do now: talk to the mother about feeding today and see the baby again within {{count}} day. If the baby looks unwell, refer today and tell your supervisor.",
+      "doRed_other": "What to do now: talk to the mother about feeding today and see the baby again within {{count}} days. If the baby looks unwell, refer today and tell your supervisor.",
+      "doYellow": "What to do now: talk to the mother about feeding and check the baby again at the next visit."
     },
     "mother": {
       "doNow": "Do now",
@@ -279,7 +282,9 @@
       "daysToGo_one": "{{count}} day to go",
       "daysToGo_other": "{{count}} days to go",
       "nothingNow": "Nothing to do for her right now.",
-      "details": "Her details"
+      "details": "Her details",
+      "waText": "Namaste {{name}}, ",
+      "whatsapp": "WhatsApp the mother"
     },
     "boy": "Boy",
     "girl": "Girl",
@@ -428,7 +433,9 @@
       "weeks_one": "{{count}} week",
       "weeks_other": "{{count}} weeks",
       "months_one": "{{count}} month",
-      "months_other": "{{count}} months"
+      "months_other": "{{count}} months",
+      "years_one": "{{count}} year",
+      "years_other": "{{count}} years"
     },
     "type": {
       "anc": "Pregnant",
@@ -463,7 +470,10 @@
       "call": "Call {{name}}",
       "callShort": "Call",
       "fewer": "Show fewer",
-      "showAll": "See all {{count}} learners"
+      "showAll": "See all {{count}} learners",
+      "waText": "Namaste {{name}}, how are your visits going? Tell me if you need any help.",
+      "whatsapp": "WhatsApp {{name}}",
+      "whatsappShort": "WhatsApp"
     },
     "motherIs": "Mother: {{mother}}",
     "motherWord": "Mother",
@@ -702,6 +712,22 @@
       "forms": "Forms",
       "details": "Details",
       "babies": "Babies"
+    },
+    "badge": {
+      "sam": "SAM",
+      "samFull": "Severe acute malnutrition: very thin for the length",
+      "mam": "MAM",
+      "mamFull": "Moderate acute malnutrition: thin for the length",
+      "suw": "SUW",
+      "suwFull": "Severely underweight for age",
+      "muw": "MUW",
+      "muwFull": "Moderately underweight for age",
+      "severeStunting": "Severe stunting",
+      "severeStuntingFull": "Very short for age",
+      "moderateStunting": "Moderate stunting",
+      "moderateStuntingFull": "Short for age",
+      "faltering": "Faltering",
+      "falteringFull": "Weight-for-age has fallen since a check 2 weeks or more before"
     }
   },
   "progressInfo": {

@@ -67,7 +67,13 @@ export interface UrgentBaby {
   visit_by?: string;
   danger?: BabyDanger | null;
   /** Visit protocol of Nov 2026 (app/growth_priority.py): the list is ordered by it. */
-  priority?: { tier: 1 | 2 | 3 | null; score: number } | null;
+  priority?: {
+    tier: 1 | 2 | 3 | null;
+    score: number;
+    /** The latest check's grades (app/growth_priority.py), for the SAM / SUW / MUW words. */
+    grades?: Partial<Record<'wasting' | 'underweight' | 'stunting', 'severe' | 'moderate' | 'mild' | 'normal'>>;
+    faltering?: boolean;
+  } | null;
 }
 
 /** One bar of "My progress": a form's done against expected by today, and

@@ -28,6 +28,7 @@ import {
   resolveVerdicts,
 } from '../../lib/flowTypes';
 import ActionCard from '../../components/assessments/ActionCard';
+import SendClipsToMother from '../../components/assessments/SendClipsToMother';
 import { nextInFlow, parseFlow } from '../../lib/careFlow';
 import { formatDisplayDate } from '../../components/assessments/flowRunner';
 
@@ -317,6 +318,9 @@ const AssessmentPlanPage: React.FC = () => {
               <Badge variant="error">{actions.length + reviewItems.length}</Badge>
             </div>
             <p className="mt-1 text-sm text-ink-muted">{t('plan.needsAttentionSub')}</p>
+            {resp.mother_id != null && (
+              <div className="mt-4"><SendClipsToMother motherId={resp.mother_id} actions={actions} /></div>
+            )}
             {actions.length === 0 && reviewItems.length === 0 ? (
               <Card className="mt-4 p-5 text-sm text-ink-muted">{t('plan.needsAttentionEmpty')}</Card>
             ) : (

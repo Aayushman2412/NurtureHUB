@@ -43,7 +43,36 @@ interface GrowthChartProps {
    *  2026: "the percentile written below each dot"). */
   pointLabel?: (point: GrowthPoint) => { text: string; color: string } | null;
   onPointClick?: (point: GrowthPoint) => void;
+  /** One baby's chart: the y-axis spans the baby's points and only the WHO
+   *  curves next to them, so a small change is visible (review of 30 Nov 2026:
+   *  "you don't want 8 kg, 10 kg for such a small baby … your growth chart will
+   *  expand"). Curves outside the band are clipped. */
+  yFocus?: boolean;
 }
+
+const CURVES = ['p3', 'p15', 'p50', 'p85', 'p97'] as const;
+
+/** The curve's value nearest to x in the (clipped) standard rows. */
+const curveAt = (rows: GrowthStandardPoint[], key: (typeof CURVES)[number], x: number): number => {
+  let best = rows[0];
+  for (const r of rows) if (Math.abs(r.x - x) < Math.abs(best.x - x)) best = r;
+  return best[key];
+};
+
+/** Y from the baby's points to the nearest curve under all of them and the
+ *  nearest curve over all of them; null with nothing to fit. */
+const focusedYDomain = (rows: GrowthStandardPoint[], points: { x: number; y: number }[]): [number, number] | null => {
+  if (rows.length === 0 || points.length === 0) return null;
+  const below = [...CURVES].reverse().find(k => points.every(p => curveAt(rows, k, p.x) <= p.y));
+  const above = CURVES.find(k => points.every(p => curveAt(rows, k, p.x) >= p.y));
+  let lo = Math.min(...points.map(p => p.y));
+  let hi = Math.max(...points.map(p => p.y));
+  if (below) lo = Math.min(lo, ...rows.map(r => r[below]));
+  if (above) hi = Math.max(hi, ...rows.map(r => r[above]));
+  const pad = (hi - lo) * 0.08 || 0.2;
+  // More room below: each dot's percentile is written under it.
+  return [lo - pad * 2.5, hi + pad];
+};
 
 interface Layout {
   VIEW_W: number;
@@ -103,6 +132,7 @@ const GrowthChart: React.FC<GrowthChartProps> = ({
   series,
   labelSeries = false,
   compact = false,
+  yFocus = false,
   pointLabel,
   onPointClick,
 }) => {
@@ -156,6 +186,8 @@ const GrowthChart: React.FC<GrowthChartProps> = ({
   );
 
   const yDomain = useMemo<[number, number]>(() => {
+    const focused = yFocus ? focusedYDomain(clipped, visibleSeries.flatMap(s => s.points)) : null;
+    if (focused) return focused;
     let lo = Infinity;
     let hi = -Infinity;
     for (const row of clipped) {
@@ -171,7 +203,7 @@ const GrowthChart: React.FC<GrowthChartProps> = ({
     if (!Number.isFinite(lo)) return [0, 1];
     const pad = (hi - lo) * 0.06 || 1;
     return [lo - pad, hi + pad];
-  }, [clipped, visibleSeries]);
+  }, [clipped, visibleSeries, yFocus]);
 
   const yTicks = useMemo(() => niceTicks(yDomain[0], yDomain[1]), [yDomain]);
 
@@ -315,8 +347,9 @@ const GrowthChart: React.FC<GrowthChartProps> = ({
               />
             ))}
           </g>
-          {/* percentile labels sit in the right margin — NOT clipped */}
-          {percentilePaths.map(p => (
+          {/* percentile labels sit in the right margin — NOT clipped; a curve that
+              ends outside a focused y-axis gets no label (it would pile up at the edge) */}
+          {percentilePaths.filter(p => p.labelY >= M.top - 1 && p.labelY <= M.top + PLOT_H + 1).map(p => (
             <text
               key={`lbl-${p.key}`}
               x={M.left + PLOT_W + 5}
@@ -352,7 +385,9 @@ const GrowthChart: React.FC<GrowthChartProps> = ({
                   <circle
                     cx={sx(p.x)}
                     cy={sy(p.y)}
-                    r={hover && hover.caseId === s.caseId && hover.x === p.x && hover.y === p.y ? 7 : label ? 6.5 : 5.5}
+                    // Smaller dots, so the percentile curves stay readable
+                    // between them (review of 30 Nov 2026: "make the dot little smaller").
+                    r={hover && hover.caseId === s.caseId && hover.x === p.x && hover.y === p.y ? 6 : label ? 4.5 : 4}
                     fill={label?.color ?? sourceComboColor(p.combo)}
                     stroke="white"
                     strokeWidth={1.6}

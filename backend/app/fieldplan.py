@@ -160,7 +160,11 @@ def _priority(case: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     assessed = assess(case)
     if assessed is None:
         return None
-    return {"tier": assessed["priority"]["tier"], "score": assessed["priority"]["score"]}
+    # The grades and faltering go with it, for the words on the Home list
+    # (review of 30 Nov 2026: "they understand what is SAM, SUW, MUW … write
+    # S-A-M … rather than guessing what is red, what is yellow").
+    return {"tier": assessed["priority"]["tier"], "score": assessed["priority"]["score"],
+            "grades": dict(assessed["grades"]), "faltering": "faltering" in assessed["groups"]}
 
 
 def _baby_forms(age_days: Optional[int]) -> List[str]:

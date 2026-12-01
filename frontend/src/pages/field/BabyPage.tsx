@@ -3,21 +3,22 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import {
-  ArrowLeft, ArrowRight, CalendarDays, ChartLine, Check, ChevronRight, CircleCheck, Clock, FileText, History, Info, ListTodo, Pencil,
+  AlertTriangle, ArrowLeft, ArrowRight, CalendarDays, ChartLine, Check, ChevronRight, CircleCheck, Clock, FileText, History, Info,
+  ListTodo, Pencil,
 } from 'lucide-react';
 import {
   getGrowthStandards, getMyGrowthCaseDetail, type GrowthStandards, type MyGrowthCaseDetail,
 } from '../../api/growth';
 import { FORM_KEY, formRunUrl, getToday, type BabyStatus, type FormCode, type Status, type TaskGroup, type Tone, type TodayView } from '../../api/today';
 import { babyVisitForms, nextInFlow, parseFlow } from '../../lib/careFlow';
-import { TONE_CLASSES } from '../../lib/babyStatus';
+import { TONE_CLASSES, toneOfPercentile, toneOfWflGrade } from '../../lib/babyStatus';
 import { Alert, Button, buttonClasses, Card, Modal, PageLoader, Tabs } from '../../components/ui';
 import { useTabParam } from '../../hooks/useTabParam';
 import BabyCharts from '../../components/field/BabyCharts';
 import FeedingPanel from '../../components/field/FeedingPanel';
 import VisitPlanCard from '../../components/field/VisitPlanCard';
 import DangerCard from '../../components/field/DangerCard';
-import { formNames, shortDay, sortForms, visitUrl } from '../../components/field/fieldText';
+import { ageShort, formNames, shortDay, sortForms, visitUrl } from '../../components/field/fieldText';
 import { getChildVisitPlan, type ChildVisitPlan } from '../../api/visits';
 import { cfGateMessage, NEW_PROTOCOL, usesNewProtocol } from '../../lib/visitProtocol';
 import { useAuth } from '../../context/AuthContext';
@@ -32,31 +33,38 @@ const daysSince = (ymd: string | null): number | null => {
   return Math.round((now.getTime() - born.getTime()) / 86_400_000);
 };
 
-/** "12 days", "6 weeks", "4 months" */
-const ageText = (days: number | null, t: TFunction): string | null => {
-  if (days == null || days < 0) return null;
-  if (days < 14) return t('field.age.days', { count: days });
-  if (days < 98) return t('field.age.weeks', { count: Math.round(days / 7) });
-  return t('field.age.months', { count: Math.floor(days / 30.4375) });
-};
+/** "12 days", "3 months 5 days": exact, never weeks or "3.5 months" (review of 30 Nov 2026). */
+const ageText = (days: number | null, t: TFunction): string | null => ageShort(days, t);
 
 /** The status in words and colour: "Growing well", "Watch closely", "Needs care now". */
-const StatusCard: React.FC<{ status: BabyStatus }> = ({ status }) => {
+const StatusCard: React.FC<{ status: BabyStatus; flash?: boolean }> = ({ status, flash = false }) => {
   const { t } = useTranslation('dashboard');
   const tone = TONE_CLASSES[status.status];
   const reasons = status.reasons.filter(r => r !== 'no_growth_check');
+  // Right after a growth check that is not green: what happened and what to
+  // do, with a sign that keeps flashing (review of 30 Nov 2026: "can it
+  // flash? … this is a very good time … they realise the baby is not growing
+  // well, so exactly tell them what to do, when to see this baby again").
+  const act = flash && (status.status === 'red' || status.status === 'yellow');
   return (
     <div className={cn('rounded-lg p-4 ring-2', tone.soft, tone.ring)}>
       <p className={cn('flex items-center gap-2.5 font-display text-xl font-semibold', tone.text)}>
-        <span className={cn('size-4 shrink-0 rounded-full', tone.dot)} aria-hidden />
+        {act
+          ? <AlertTriangle className="size-6 shrink-0 motion-safe:animate-pulse" aria-hidden />
+          : <span className={cn('size-4 shrink-0 rounded-full', tone.dot)} aria-hidden />}
         {t(`field.status.${status.status}`)}
       </p>
+      {act && (
+        <p role="alert" className="mt-2 rounded-lg bg-surface px-3 py-2 text-sm font-semibold text-ink">
+          {t(status.status === 'red' ? 'field.baby.doRed' : 'field.baby.doYellow', { count: status.see_within_days ?? 2 })}
+        </p>
+      )}
       {reasons.length > 0 && (
         <ul className="mt-2 flex flex-col gap-1 text-sm font-semibold text-ink">
           {reasons.map(r => <li key={r}>• {t(`field.reason.${r}`)}</li>)}
         </ul>
       )}
-      {status.see_within_days != null && (
+      {status.see_within_days != null && !act && (
         <p className="mt-2 rounded-lg bg-surface px-3 py-2 text-sm font-semibold text-ink">
           {t('field.baby.seeWithin', { count: status.see_within_days })}
         </p>
@@ -87,14 +95,19 @@ const Tiles: React.FC<{ status: BabyStatus }> = ({ status }) => {
   const l = status.latest;
   if (!l) return null;
   const word = (tone: Tone | null) => (tone ? t(`field.tone.${tone}`) : '—');
+  // The percentile colours of 30 Nov 2026 (≥ P50 green, P15–P50 yellow, < P15
+  // red; weight-for-length by its z), the same as the chart and the table.
+  const wfaTone = toneOfPercentile(l.wfa.pct) ?? l.wfa.tone;
+  const lfaTone = toneOfPercentile(l.lfa.pct) ?? l.lfa.tone;
+  const wflTone = toneOfWflGrade(l.wfl.grade) ?? l.wfl.tone;
   return (
     <div className="flex flex-col gap-2">
       <div className="grid grid-cols-3 gap-2">
-        <Tile label={t('field.tile.wfa')} full={t('field.baby.wfa')} word={word(l.wfa.tone)} tone={l.wfa.tone}
+        <Tile label={t('field.tile.wfa')} full={t('field.baby.wfa')} word={word(wfaTone)} tone={wfaTone}
           sub={l.wfa.pct != null ? t('field.tile.pct', { pct: l.wfa.pct }) : null} />
-        <Tile label={t('field.tile.lfa')} full={t('field.baby.lfa')} word={word(l.lfa.tone)} tone={l.lfa.tone}
+        <Tile label={t('field.tile.lfa')} full={t('field.baby.lfa')} word={word(lfaTone)} tone={lfaTone}
           sub={l.lfa.pct != null ? t('field.tile.pct', { pct: l.lfa.pct }) : null} />
-        <Tile label={t('field.tile.wfl')} full={t('field.baby.wfl')} tone={l.wfl.tone}
+        <Tile label={t('field.tile.wfl')} full={t('field.baby.wfl')} tone={wflTone}
           word={l.wfl.grade ? t(`field.wfl.${l.wfl.grade}`) : '—'} />
       </div>
       <p className="text-center text-xs text-ink-muted">
@@ -415,9 +428,9 @@ const BabyPage: React.FC = () => {
         )}
       >
         <div className="flex flex-col gap-4">
-          <StatusCard status={status} />
+          <StatusCard status={status} flash />
           <Tiles status={status} />
-          {detail.who_case && <BabyCharts who={detail.who_case} visits={detail.visits} standards={standards} />}
+          {detail.who_case && <BabyCharts who={detail.who_case} visits={detail.visits} standards={standards} large />}
         </div>
       </Modal>
 

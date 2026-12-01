@@ -44,7 +44,10 @@
     "expand": "Expand",
     "close": "Close",
     "zNegative": "negative",
-    "zPositive": "positive"
+    "zPositive": "positive",
+    "visitBirth": "Birth",
+    "visitAdoption": "Adoption",
+    "visitLast": "Last visit"
   },
   "charts": {
     "tab": "Growth charts",
@@ -366,6 +369,15 @@
       "length_shorter": "length shorter than before",
       "confirmed": "the worker confirmed the value",
       "notConfirmed": "not confirmed by the worker"
-    }
+    },
+    "wflz": "Weight for length (z)"
+  },
+  "window": {
+    "label": "Show",
+    "all": "All",
+    "91": "3 months",
+    "28": "4 weeks",
+    "14": "2 weeks",
+    "wflWhy": "Shown because the baby is MAM or SAM (z below −2)"
   }
 }

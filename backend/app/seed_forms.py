@@ -1410,27 +1410,31 @@ def build_growth_monitoring_fields() -> dict:
         _field("measurement_location_other", "Specify other location", "text") | {
             "showIf": [_if_field("measurement_location", "other_specify")],
         },
+        # Photo first, then the value, both photos required (review of 30 Nov
+        # 2026, Dr Rupal: "length photo first then length, then weight photo
+        # first then weight … don't keep a picture as optional" — so the
+        # reviewer can tally every value against its photo).
+        _field("growth_photo",
+               "Upload photograph of the length measurement", "image") | {
+            "showIf": [_if_field("measurement_completed", "yes")],
+            "helpText": "Whole body visible with correct positioning — the length is checked against this photo.",
+        },
         _field("baby_length", "Baby's length (cm)", "number", "e.g. 68.5") | {
             "showIf": [_if_field("measurement_completed", "yes")],
             "min": 30.0, "max": 120.0, "decimals": 1,
             "helpText": "30.0–120.0 cm, one decimal place.",
+        },
+        _field("weight_photo",
+               "Upload photograph of the weighing scale display showing the child's weight",
+               "image") | {
+            "showIf": [_if_field("measurement_completed", "yes")],
+            "helpText": "The scale's display must be readable — the weight is checked against this photo.",
         },
         _field("baby_weight", "Baby's weight (kg)", "number", "e.g. 7.25") | {
             "showIf": [_if_field("measurement_completed", "yes")],
             # Two decimals: scales show 0.05 kg steps at most (review of 30 Oct 2026).
             "min": 1.0, "max": 30.0, "decimals": 2,
             "helpText": "1.00–30.00 kg, up to two decimal places.",
-        },
-        _field("growth_photo",
-               "Upload photograph of the length measurement", "image", required=False) | {
-            "showIf": [_if_field("measurement_completed", "yes")],
-            "helpText": "Whole body visible with correct positioning (optional, quality assurance).",
-        },
-        _field("weight_photo",
-               "Upload photograph of the weighing scale display showing the child's weight",
-               "image", required=False) | {
-            "showIf": [_if_field("measurement_completed", "yes")],
-            "helpText": "Optional, quality assurance.",
         },
         _field("breastfed_24h", "Was the child breastfed during the past 24 hours?",
                "radio", options=yes_no),

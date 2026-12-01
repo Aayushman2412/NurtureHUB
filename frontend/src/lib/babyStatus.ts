@@ -20,8 +20,24 @@ const erf = (x: number): number => {
 export const percentileOf = (z: number | null | undefined): number | null =>
   z == null ? null : Math.max(1, Math.min(99, Math.round(50 * (1 + erf(z / Math.SQRT2)))));
 
-export const toneOf = (z: number | null | undefined): Tone | null =>
-  z == null ? null : z < -1.5 ? 'red' : z < -1 ? 'yellow' : 'green';
+/** Weight-for-age and length-for-age percentile colours (review of 30 Nov
+ *  2026, Dr Rupal: "the 50th percentile and above is the target, green … 15th
+ *  to 50th yellow … less than 15th red"). Read from the percentile shown, so a
+ *  "P50" is never yellow by rounding. Replaces the −1 / −1.5 SD bands of Oct. */
+export const TARGET_PERCENTILE = 50;
+export const RED_BELOW_PERCENTILE = 15;
+export const toneOfPercentile = (pct: number | null | undefined): Tone | null =>
+  pct == null ? null : pct < RED_BELOW_PERCENTILE ? 'red' : pct < TARGET_PERCENTILE ? 'yellow' : 'green';
+export const toneOf = (z: number | null | undefined): Tone | null => toneOfPercentile(percentileOf(z));
+
+/** The same weight-for-length rule from the server's grade (mild is still above −2: green). */
+export const toneOfWflGrade = (grade: 'normal' | 'mild' | 'moderate' | 'severe' | null | undefined): Tone | null =>
+  grade == null ? null : grade === 'severe' ? 'red' : grade === 'moderate' ? 'yellow' : 'green';
+
+/** Weight-for-length is read as a z-score, as WHO does for acute malnutrition:
+ *  −2 and above green, −2 to −3 yellow (MAM), below −3 red (SAM, refer to the NRC). */
+export const wflToneOf = (z: number | null | undefined): Tone | null =>
+  z == null ? null : z < -3 ? 'red' : z < -2 ? 'yellow' : 'green';
 
 /** Fixed colours (not theme tokens) so a downloaded chart keeps them. */
 export const TONE_HEX: Record<Tone, string> = { green: '#1B6B3C', yellow: '#9A6400', red: '#C62828' };

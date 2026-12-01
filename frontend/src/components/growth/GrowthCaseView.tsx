@@ -259,6 +259,10 @@ const GrowthCaseView: React.FC<{ childId: number; mode: 'admin' | 'learner'; bac
                 />
               )}
             />
+            {/* For monitors and admins only (review of 30 Nov 2026: "let's not
+                keep anything which will cause more stress to them … this can be
+                okay for dashboard, for us"). */}
+            {mode !== 'learner' && (
             <ChartCard
               title={t('caseDetail.outcomesChart')}
               description={t('casePage.explain.outcomes')}
@@ -268,10 +272,12 @@ const GrowthCaseView: React.FC<{ childId: number; mode: 'admin' | 'learner'; bac
                   outcomes={row.outcomes}
                   legend={{ wfaz: t('summary.wfaz'), hfaz: t('summary.hfaz'), wfhz: t('summary.wfhz') }}
                   visitLabels={{ bv: 'BV', av: 'AV', lv: 'LV' }}
+                  visitNames={{ bv: t('chart.visitBirth'), av: t('chart.visitAdoption'), lv: t('chart.visitLast') }}
                   direction={{ negative: t('chart.zNegative'), positive: t('chart.zPositive') }}
                 />
               )}
             />
+            )}
           </div>
         </section>
       )}
