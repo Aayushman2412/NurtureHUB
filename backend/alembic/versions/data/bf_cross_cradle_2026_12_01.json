@@ -1,0 +1,1366 @@
+{
+ "startNodeId": "bf_date",
+ "nodes": {
+  "bf_date": {
+   "id": "bf_date",
+   "kind": "question",
+   "questionType": "date",
+   "title": "Assessment date",
+   "helpText": "",
+   "required": true,
+   "media": [],
+   "options": [],
+   "next": "bf_sec_prep",
+   "position": {
+    "x": 120,
+    "y": 120
+   }
+  },
+  "bf_sec_prep": {
+   "id": "bf_sec_prep",
+   "kind": "section",
+   "title": "The mother's preparation",
+   "children": [
+    {
+     "id": "bf_hunger",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Feeding the baby when the baby is hungry",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_hunger_1",
+       "label": "The mother knows the baby’s early hunger cues like squirming, opening of the mouth, putting finger in the mouth.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_hunger_2",
+       "label": "The mother feeds the baby when the baby cries.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "Mother should feed the baby when she notices early hunger cues like squirming, opening of the mouth, and putting finger in the mouth\nAlso watch (09:02–10:04): https://youtu.be/Vu2OmNx_64Q?t=542",
+        "url": "https://www.youtube.com/watch?v=thc5MYcZwzc",
+        "startSeconds": 623.0,
+        "endSeconds": 649.0
+       },
+       "next": null
+      }
+     ]
+    },
+    {
+     "id": "bf_prep_wash",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Washing hands before breastfeeding",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_prep_wash_1",
+       "label": "The mother washes her hands with soap and water.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_prep_wash_2",
+       "label": "The mother does not wash her hands with soap and water.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "Mother should use soap and clean water to wash her hands before touching the baby.",
+        "url": "https://www.youtube.com/watch?v=jcd3_NgeDjI",
+        "startSeconds": 66.0,
+        "endSeconds": 71.0
+       },
+       "next": null
+      }
+     ]
+    },
+    {
+     "id": "bf_prep_water",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Drinking water before breastfeeding",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_prep_water_1",
+       "label": "The mother drinks one glass of water before breastfeeding.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_prep_water_2",
+       "label": "The mother does not drink water before breastfeeding.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "Mother should drink around 250ml of boiled and cooled water.",
+        "url": "https://www.youtube.com/watch?v=jcd3_NgeDjI",
+        "startSeconds": 71.0,
+        "endSeconds": 88.0
+       },
+       "next": null
+      }
+     ]
+    },
+    {
+     "id": "bf_prep_posture",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Mother's sitting position during breastfeeding",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_prep_posture_1",
+       "label": "The mother is relaxed and sitting straight with back support on the bed or on the ﬂoor.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_prep_posture_2",
+       "label": "The mother's shoulders are hunched. She is leaning over the baby with no back support.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "Mother should sit in a comfortable position to breastfeed. She can sit either on the floor or on the bed or on a chair. Her back should be straight and supported. Her shoulders should be relaxed. When she is sitting on a chair, her feet should be flat on the floor. If her feet don’t reach the floor, she should use a stool or pillows to support her feet. This will prevent back pain in the mother.",
+        "url": "https://www.youtube.com/watch?v=jcd3_NgeDjI",
+        "startSeconds": 88.0,
+        "endSeconds": 133.0
+       },
+       "next": null
+      }
+     ]
+    },
+    {
+     "id": "bf_clothes",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Mother's clothing during breastfeeding",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_clothes_1",
+       "label": "The mother is wearing loose clothes.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_clothes_2",
+       "label": "The mother is wearing tight clothes.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "To breastfeed, a mother should wear a blouse or a kurta which has buttons in the front that open from the top to the bottom like a men’s shirt. This will allow her breast to hang freely without any pressure from the edge of the cloth. This way she will prevent having breast abscesses in the future.",
+        "url": "https://www.youtube.com/watch?v=jcd3_NgeDjI",
+        "startSeconds": 133.0,
+        "endSeconds": 146.0
+       },
+       "next": null
+      }
+     ]
+    },
+    {
+     "id": "bf_waking",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Waking the baby before breastfeeding",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_waking_1",
+       "label": "The mother wakes up the baby by removing the blanket, cap, mittens, and socks. Then, she makes the baby sit for a few minutes and then brings the baby close to breastfeed.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_waking_2",
+       "label": "The mother does not remove the blanket, cap, mittens, or socks. She does not make the baby sit to wake her up. The baby is sleepy when brought close to breastfeed.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "Remove the baby’s extra clothes like blanket, caps, mitten, socks, etc. Hold the baby in a sitting position for burping. Mother should cup the baby’s jaw with her hand to support the baby’s head. Breastfeed the baby only if the baby is fully awake. Do not be in a hurry to breastfeed the baby.",
+        "url": "https://www.youtube.com/watch?v=thc5MYcZwzc",
+        "startSeconds": 584.0,
+        "endSeconds": 604.0
+       },
+       "next": null
+      }
+     ]
+    }
+   ],
+   "required": true,
+   "options": [],
+   "media": [],
+   "next": "bf_sec_position",
+   "position": {
+    "x": 460,
+    "y": 120
+   }
+  },
+  "bf_sec_position": {
+   "id": "bf_sec_position",
+   "kind": "section",
+   "title": "The baby's position (feeding from the right breast)",
+   "children": [
+    {
+     "id": "bf_body_support",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Supporting the baby's whole body",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_body_support_1",
+       "label": "Baby's head, back, hips & legs are fully supported by the mother's left hand.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_body_support_2",
+       "label": "Baby’s full body is not supported by the mother. Only the shoulders or the head of the baby are supported.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "Make sure that the baby’s body is supported by the mother’s armpit, elbow pit, forearm and hand.\nAlso watch (02:31–03:05): https://youtu.be/jcd3_NgeDjI?t=151\nAlso watch (03:44–04:08): https://youtu.be/Vu2OmNx_64Q?t=224",
+        "url": "https://www.youtube.com/watch?v=jcd3_NgeDjI&list=PLW1XlJ-Yzv-Pkj0dmED889u-3pyclMjmL",
+        "startSeconds": 310.0,
+        "endSeconds": 322.0
+       },
+       "next": null
+      }
+     ]
+    },
+    {
+     "id": "bf_alignment",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Keeping the baby's body in a straight line",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_alignment_1",
+       "label": "Baby's ears, shoulder joint and hip joint are in the same line.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_alignment_2",
+       "label": "Baby's ears, shoulder joint and hip joint are not in the same line. Baby’s body or neck is twisted.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "The baby's body should be in a straight line. The baby's ears, shoulders and hips should be in the same direction.\nAlso watch (02:58–03:09): https://youtu.be/Vu2OmNx_64Q?t=178\nAlso watch (02:14–02:58): https://youtu.be/Vu2OmNx_64Q?t=134",
+        "url": "https://www.youtube.com/watch?v=jcd3_NgeDjI&list=PLW1XlJ-Yzv-Pkj0dmED889u-3pyclMjmL",
+        "startSeconds": 277.0,
+        "endSeconds": 305.0
+       },
+       "next": null
+      }
+     ]
+    },
+    {
+     "id": "bf_head_support",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Supporting the baby's head correctly",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_head_support_1",
+       "label": "The lower part of the baby's head is held with the mother's left thumb and other fingers. Mother’s thumb is behind one ear of the baby. Her fingers are behind the other ear of the baby.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_head_support_2",
+       "label": "The mother is not supporting the baby’s head properly. She is restricting the movement of the baby’s head while breastfeeding the baby by putting pressure on the back of the baby’s head.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "Make sure that the lower part of the baby’s head is properly supported. Make sure that the mother’s thumb and fingers are pressing on the bone behind the baby’s ears and not on the back of the baby’s head. The mother’s wrist should rest between the baby’s shoulder blades.",
+        "url": "https://www.youtube.com/watch?v=jcd3_NgeDjI&list=PLW1XlJ-Yzv-Pkj0dmED889u-3pyclMjmL&index=1",
+        "startSeconds": 213.0,
+        "endSeconds": 244.0
+       },
+       "next": null
+      }
+     ]
+    },
+    {
+     "id": "bf_face_direction",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Keeping the baby close to the mother's body",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_face_direction_1",
+       "label": "The baby is facing the mother's breast. The baby's chest and the mother's chest are touching each other. The baby is in a horizontal position.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_face_direction_2",
+       "label": "The baby is facing the mother's face. The baby's chest is not touching the mother's chest. The baby’s chest is held far away or it is turned upward. The baby is in a diagonal position.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "The baby’s body should be facing the mother’s body. This means that the baby’s face should be facing the mother’s breast. The baby’s chest should be facing the mother’s chest. The baby’s tummy should be facing the mother’s other breast.\nAlso watch (03:44–04:08): https://youtu.be/Vu2OmNx_64Q?t=224\nAlso watch (04:14–04:31): https://youtu.be/jcd3_NgeDjI?t=254",
+        "url": "https://www.youtube.com/watch?v=Vu2OmNx_64Q&list=PLW1XlJ-Yzv-Pkj0dmED889u-3pyclMjmL&index=14",
+        "startSeconds": 189.0,
+        "endSeconds": 203.0
+       },
+       "next": null
+      }
+     ]
+    },
+    {
+     "id": "bf_lip_position",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Keeping the baby in the correct feeding position",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_lip_position_1",
+       "label": "When the baby is absolutely horizontal while feeding on the right breast, the baby's upper lip is at 9 o'clock position and the lower lip is at 3 o'clock position. Thus the baby's lips are absolutely vertical.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_lip_position_2",
+       "label": "When the baby is in a diagonal position while feeding on the right breast, the baby's lips are not in a vertical position on the areola.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "Hold the baby in a horizontal position. If the mother is feeding from the right breast, the baby’s upper lip should be at the 9 O'clock position on the breast. The baby’s lower lip should be at the 3 O'clock position. This position of the baby’s lips is perfect for the U-shape hold of the breast in the cross-cradle hold for breastfeeding.",
+        "url": "https://www.youtube.com/watch?v=Vu2OmNx_64Q&list=PLW1XlJ-Yzv-Pkj0dmED889u-3pyclMjmL&index=14",
+        "startSeconds": 203.0,
+        "endSeconds": 224.0
+       },
+       "next": null
+      }
+     ]
+    },
+    {
+     "id": "bf_nose_chin",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Bringing the baby to the breast correctly",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_nose_chin_1",
+       "label": "The mother brings the baby to the breast keeping the baby’s chin forward such that the nare of the nose is in line with the nipple. Doing so, will ensure that the baby’s neck is extended in the same way that an adult’s neck is extended while drinking water.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_nose_chin_2",
+       "label": "The baby is brought straight on to the nipple without extension of the neck. Here, either the baby's nose is higher than the mother's nipple or the tip of the nose is in line with the nipple. Also, the baby’s neck is bent forward.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "The nare of the baby’s nose should be in the line with the nipple. Baby’s chin should be moved away from the chest. The baby’s head should be titled backward till the nare of the baby’s nose, the tip of the baby’s nose and the mother’s nipple are in the same line. Do not tilt the baby’s head too far back where the tip of the baby’s nose goes further to the right/left of the nipple.\nAlso watch (10:00–10:11): https://youtu.be/jcd3_NgeDjI?t=600",
+        "url": "https://www.youtube.com/watch?v=Vu2OmNx_64Q&list=PLW1XlJ-Yzv-Pkj0dmED889u-3pyclMjmL&index=14",
+        "startSeconds": 134.0,
+        "endSeconds": 189.0
+       },
+       "next": null
+      }
+     ]
+    }
+   ],
+   "required": true,
+   "options": [],
+   "media": [],
+   "next": "bf_sec_hold",
+   "position": {
+    "x": 800,
+    "y": 120
+   }
+  },
+  "bf_sec_hold": {
+   "id": "bf_sec_hold",
+   "kind": "section",
+   "title": "Contouring the breast for deep attachment to the lower areola",
+   "children": [
+    {
+     "id": "bf_finger_direction",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Holding the breast correctly",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_finger_direction_1",
+       "label": "The mother holds the breast in such a way that her fingers are parallel to the baby's lips.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_finger_direction_2",
+       "label": "The mother holds the breast in such a way that her fingers are not parallel to the baby's lips.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "In the cross cradle hold, the mother should hold the breast in a U shape hold. She should use the tips of her thumb and her fingers to hold the breast. Her thumb and fingers should be parallel to the baby's lips. If the baby is held in a horizontal position on the right breast, then the tip of the mother’s index finger and middle finger should be at the 3 O'clock position while the tip of her thumb should be at the 9 O'clock position on the breast.",
+        "url": "https://www.youtube.com/watch?v=jcd3_NgeDjI&t=1s",
+        "startSeconds": 363.0,
+        "endSeconds": 405.0
+       },
+       "next": null
+      }
+     ]
+    },
+    {
+     "id": "bf_finger_distance",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Distance of the fingers from the nipple",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_finger_distance_1",
+       "label": "The mother's fingers holding the breast are at a distance of 3 fingers from the nipple.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_finger_distance_2",
+       "label": "The mother's fingers are either too close or too far away from the nipple.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "While holding the breast, the mother should keep a distance of 3 fingers between the tips of her fingers and her nipple. Her fingers holding the breast should be parallel to the baby’s lips. She should only use the tips of her thumb and her fingers to hold the breast and not the whole fingers.",
+        "url": "https://www.youtube.com/watch?v=jcd3_NgeDjI&t=1s",
+        "startSeconds": 459.0,
+        "endSeconds": 549.0
+       },
+       "next": null
+      }
+     ]
+    },
+    {
+     "id": "bf_compressing",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Pressing the breast correctly",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_compressing_1",
+       "label": "The mother is compressing the breast adequately. So it is easy for the baby to attach deeply to the lower areola.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_compressing_2",
+       "label": "The mother is not compressing the breast adequately. So the baby is unable to attach deeply.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "The mother should hold her breast with only the tips of her fingers and not whole fingers. The breast should be compressed deep enough so that it becomes smaller in size. This will make it easier for the lower areola to go into the baby’s mouth.",
+        "url": "https://www.youtube.com/watch?v=jcd3_NgeDjI&t=1s",
+        "startSeconds": 553.0,
+        "endSeconds": 600.0
+       },
+       "next": null
+      }
+     ]
+    },
+    {
+     "id": "bf_latching",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Bringing the baby to the breast (not the breast to the baby)",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_latching_1",
+       "label": "The mother is bringing the baby to the breast. She is not pushing the breast towards the baby.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_latching_2",
+       "label": "The mother is pushing the breast towards the baby. She is not bringing the baby to the breast.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "The mother should not change the natural position of the breast. She should bring the baby to the breast. The nare of the baby’s nose should be in line with the mother’s nipple. The baby’s neck should be extended and his/her head should be tilted backwards.",
+        "url": "https://www.youtube.com/watch?v=jcd3_NgeDjI&t=1s",
+        "startSeconds": 600.0,
+        "endSeconds": 611.0
+       },
+       "next": null
+      }
+     ]
+    }
+   ],
+   "required": true,
+   "options": [],
+   "media": [],
+   "next": "bf_sec_latch",
+   "position": {
+    "x": 1140,
+    "y": 120
+   }
+  },
+  "bf_sec_latch": {
+   "id": "bf_sec_latch",
+   "kind": "section",
+   "title": "Attaching (latching) the baby to the lower areola deeply",
+   "children": [
+    {
+     "id": "bf_stimulate_mouth",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Helping the baby open the mouth wide",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_stimulate_mouth_1",
+       "label": "The mother brushes her nipple on the upper lip of the baby to stimulate opening of the baby’s mouth between 120 -160 degrees wide.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_stimulate_mouth_2",
+       "label": "The mother doesn't attempt to stimulate a wide opening of the baby’s mouth. She hurriedly pushes her nipple into the baby's mouth when the mouth opening is smaller than 120 degrees wide.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "The mother should brush her nipple on the baby’s upper lip. This will make the baby open his/her mouth widely. The baby’s mouth should be open between 120 to 160 degrees wide.\nAlso watch (04:16–04:38): https://youtu.be/Vu2OmNx_64Q?t=256",
+        "url": "https://www.youtube.com/watch?v=thc5MYcZwzc",
+        "startSeconds": 124.0,
+        "endSeconds": 145.0
+       },
+       "next": null
+      }
+     ]
+    },
+    {
+     "id": "bf_upper_lower_lips",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Baby taking the breast deeply into the mouth",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_upper_lower_lips_1",
+       "label": "The baby’s lower lip is at the border of the areola in case of a big areola. Lower lip is on the breast if the mother’s areola is small. Upper lip is at the border of the nipple.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_upper_lower_lips_2",
+       "label": "The baby’s lower lip is just below the nipple. The upper lip is either at the border of the nipple or at the border of the areola.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "Ensure that the mother’s lower areola is in the baby's mouth. The baby’s lower lip should be at the border of the areola. If the mother has a small areola, then the baby’s lower lip should be on the breast near the border of the areola. Some part of the breast near the border of the areola should also be in the baby’s mouth.\nAlso watch (06:04–06:28): https://youtu.be/Vu2OmNx_64Q?t=364",
+        "url": "https://www.youtube.com/watch?v=thc5MYcZwzc",
+        "startSeconds": 156.0,
+        "endSeconds": 222.0
+       },
+       "next": null
+      }
+     ]
+    },
+    {
+     "id": "bf_deep_attachment",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Checking whether the baby is attached properly",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_deep_attachment_1",
+       "label": "The mother checks the latch by pressing on the breast near the baby's lower lip with her right index finger.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_deep_attachment_2",
+       "label": "The mother does not check the latch by pressing on the breast with her finger.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "The mother should check whether the baby is attached correctly to the breast or not. To do this, she should press her index finger on the breast near the baby’s lower lip.\nAlso watch (03:54–03:57): https://youtu.be/thc5MYcZwzc?t=234\nAlso watch (03:31–03:44): https://youtu.be/Vu2OmNx_64Q?t=211\nAlso watch (06:04–06:28): https://youtu.be/Vu2OmNx_64Q?t=364\nAlso watch (04:16–04:41): https://youtu.be/thc5MYcZwzc?t=256\nAlso watch (04:05–04:11): https://youtu.be/thc5MYcZwzc?t=245\nAlso watch (03:57–04:05): https://youtu.be/thc5MYcZwzc?t=237",
+        "url": "https://www.youtube.com/watch?v=Vu2OmNx_64Q",
+        "startSeconds": 336.0,
+        "endSeconds": 356.0
+       },
+       "next": null
+      }
+     ]
+    },
+    {
+     "id": "bf_lips_chin_visibility",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Baby's lips and chin touching the breast correctly",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_lips_chin_visibility_1",
+       "label": "The baby's lips and chin are embedded in the breast. They are not visible when the baby breastfeeds.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_lips_chin_visibility_2",
+       "label": "The baby’s lips and chin are not embedded in the breast. They are visible when the baby breastfeeds.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "Mother should gently push the baby’s mouth into the breast. The baby’s lips and chin should be deeply embedded into the mother’s breast.",
+        "url": "https://www.youtube.com/watch?v=thc5MYcZwzc",
+        "startSeconds": 245.0,
+        "endSeconds": 251.0
+       },
+       "next": null
+      }
+     ]
+    },
+    {
+     "id": "bf_breast_in_mouth",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Amount of breast inside the baby's mouth",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_breast_in_mouth_1",
+       "label": "While checking the latch, only the upper areola is visible. The lower areola is not visible. If the mother has a small areola, both the upper & the lower parts of the areola are in the baby's mouth.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_breast_in_mouth_2",
+       "label": "While checking the latch, even for the mothers having a big areola, the upper areola is not visible as it is in the baby's mouth.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "When the mother is checking whether the baby is deeply attached or not, only the upper areola should be visible to her. Lower areola will not be visible to her as it should be in the baby's mouth. When the mother's areola is small, then both the upper as well as the lower areola will be in the baby’s mouth.\nAlso watch (03:57–04:05): https://youtu.be/thc5MYcZwzc?t=237",
+        "url": "https://www.youtube.com/watch?v=Vu2OmNx_64Q",
+        "startSeconds": 356.0,
+        "endSeconds": 364.0
+       },
+       "next": null
+      }
+     ]
+    },
+    {
+     "id": "bf_cheeks",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Baby's cheeks while sucking",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_cheeks_1",
+       "label": "The baby’s cheeks look full and rounded. There are no dimples in the cheeks.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_cheeks_2",
+       "label": "The baby’s cheeks look hollow. There are dimples in the cheeks.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "Depending upon the reason for dimples in the baby’s cheeks while breastfeeding, the mother will have to do one of the following things: If the baby is nipple feeding, de-latch the baby. Then, latch the baby again ensuring deep attachment of the baby to the lower areola.\nAlso watch (05:05–05:14): https://youtu.be/Vu2OmNx_64Q?t=305\nAlso watch (04:45–04:58): https://youtu.be/Vu2OmNx_64Q?t=285\nAlso watch (05:05–05:14): https://youtu.be/Vu2OmNx_64Q?t=305\nAlso watch (06:53–07:10): https://youtu.be/thc5MYcZwzc?t=413",
+        "url": "https://www.youtube.com/watch?v=thc5MYcZwzc",
+        "startSeconds": 410.0,
+        "endSeconds": 430.0
+       },
+       "next": null
+      }
+     ]
+    },
+    {
+     "id": "bf_release_latch",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Removing the baby from the breast safely",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_release_latch_1",
+       "label": "While delatching the baby, the mother inserts her little finger in the corner of the baby’s mouth to delatch.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_release_latch_2",
+       "label": "While delatching the baby, mother just pulls the baby off her breast without putting her finger in the baby’s mouth.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "Baby should be gently de-latched. Put a clean little finger in the baby's mouth. Separate the baby’s upper and lower jaws. The baby will stop sucking. The baby will open his/her mouth. At this point, gently remove the breast from the baby’s mouth.",
+        "url": "https://www.youtube.com/watch?v=thc5MYcZwzc",
+        "startSeconds": 410.0,
+        "endSeconds": 430.0
+       },
+       "next": null
+      }
+     ]
+    }
+   ],
+   "required": true,
+   "options": [],
+   "media": [],
+   "next": "bf_sec_counsel",
+   "position": {
+    "x": 1480,
+    "y": 120
+   }
+  },
+  "bf_sec_counsel": {
+   "id": "bf_sec_counsel",
+   "kind": "section",
+   "title": "Important counselling points",
+   "children": [
+    {
+     "id": "bf_support_after_latch",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Supporting the baby after the baby starts feeding",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_support_after_latch_1",
+       "label": "After checking the latch, the mother releases her breast from her hand. She supports the baby's body with that hand. She ensures that the baby's head is still well supported with her other hand.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_support_after_latch_2",
+       "label": "After checking the latch, the mother keeps holding the breast with her hand. She does not support the baby’s body with that hand. She does not support the baby's head with her other hand.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "If the mother has small breasts or breasts that are not very heavy, she should release her breast from her hand after checking the latch. She should support the baby's body with that arm. She should keep that arm as close to her body as possible. She should continue to support the baby's head with her other hand. This will keep the baby deeply attached to the breast.",
+        "url": "https://www.youtube.com/watch?v=jcd3_NgeDjI",
+        "startSeconds": 624.0,
+        "endSeconds": 649.0
+       },
+       "next": null
+      }
+     ]
+    },
+    {
+     "id": "bf_frequency",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Number of breastfeeds during the day",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_frequency_1",
+       "label": "The mother feeds the baby 10-12 times in 24 hours.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_frequency_2",
+       "label": "The frequency of breastfeeding is less than 10 times in 24 hours.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "Breastfeed the baby at least 10-12 times in 24 hours.\nAlso watch (07:56–08:27): https://youtu.be/Vu2OmNx_64Q?t=476\nAlso watch (09:44–10:04): https://youtu.be/Vu2OmNx_64Q?t=584",
+        "url": "https://www.youtube.com/watch?v=Vu2OmNx_64Q",
+        "startSeconds": 514.0,
+        "endSeconds": 522.0
+       },
+       "next": null
+      }
+     ]
+    },
+    {
+     "id": "bf_night_feeding",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Number of breastfeeds during the night",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_night_feeding_1",
+       "label": "The mother breastfeeds the baby 3-4 times at night.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_night_feeding_2",
+       "label": "Breastfeeding during the night is less than 3 times.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "Breastfeed the baby at least 3-4 times at night. Wake the baby up, if it has been 3 hours since the last breastfeeding during the night. To wake the baby up, remove the baby’s blankets and extra clothes and hold the baby in a sitting position for 2-3 minutes.",
+        "url": "https://www.youtube.com/watch?v=Vu2OmNx_64Q",
+        "startSeconds": 569.0,
+        "endSeconds": 604.0
+       },
+       "next": null
+      }
+     ]
+    },
+    {
+     "id": "bf_both_sides",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Feeding from both breasts",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_both_sides_1",
+       "label": "The mother offers both the breasts to the baby to feed from.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_both_sides_2",
+       "label": "The mother feeds the baby only from one breast.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "The mother should offer both the breasts to the baby to breastfeed from. If the baby is hungry, he/she will feed from both the breasts. Otherwise, the baby will not open his/her mouth when the mother offers the second breast. If the baby falls asleep after feeding from one breast, wake the baby up by holding the baby in a sitting position. Baby will not be interested in feeding from the other breast if he/she is not hungry. However, the mother must always offer the other breast to the baby to feed from. Let the baby decide if he/she wants to feed from the other breast or not.",
+        "url": "https://www.youtube.com/watch?v=thc5MYcZwzc",
+        "startSeconds": 560.0,
+        "endSeconds": 604.0
+       },
+       "next": null
+      }
+     ]
+    },
+    {
+     "id": "bf_emptying",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Feeding completely from one breast before changing sides",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_emptying_1",
+       "label": "The mother feeds the baby completely from one breast before feeding from the other breast.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_emptying_2",
+       "label": "The mother feeds from both breasts for less than 5 minutes, without emptying the breasts completely.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "While breastfeeding, the mother must feed from one breast until it is completely empty. Only then she should feed from the other breast. Foremilk is watery while hind milk is thick. Hindmilk will help the baby to gain weight.",
+        "url": "https://www.youtube.com/watch?v=thc5MYcZwzc",
+        "startSeconds": 430.0,
+        "endSeconds": 484.0
+       },
+       "next": null
+      }
+     ]
+    },
+    {
+     "id": "bf_check_emptied",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Checking whether one breast is emptied",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_check_emptied_1",
+       "label": "The mother expresses breast milk with her hand to check if thin milk or thick milk comes out. She offers the other breast when only a few drops of thick milk can be expressed.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_check_emptied_2",
+       "label": "The mother attempts to feed from the other breast without checking if her breast is empty or not by expressing breast milk with her hand.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "After the baby is done feeding from one breast, the mother should check if the breast is completely emptied or not. To do this, the mother can express breast milk with her hand. If the expressed breastmilk is watery or if the expressed breastmilk is thick but streaming out then the mother still has a good amount of hind milk left in that breast. She should continue breastfeeding from the same breast. If the expressed breast milk is thick but is only dripping slowly then the breast is almost completely empty. The mother should now burp the baby by holding him/her upright in a sitting position. Then, she should breastfeed the baby from her other breast.",
+        "url": "https://www.youtube.com/watch?v=thc5MYcZwzc",
+        "startSeconds": 484.0,
+        "endSeconds": 521.0
+       },
+       "next": null
+      }
+     ]
+    },
+    {
+     "id": "bf_manual_expression",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Expressing breast milk by hand",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_manual_expression_1",
+       "label": "The mother knows the technique of manual expression of breast milk - press back, compress & release.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_manual_expression_2",
+       "label": "The mother does not know how to press back, compress and release the technique of hand expression of milk.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "The mother should hold the areola with her fingers and thumb. Her fingers and thumb should be 2 fingers away from the nipple. Then, without moving the fingers, she should press the breast back towards her chest. Then she should compress the areola between her thumb and fingers. Then she should release it.",
+        "url": "https://www.youtube.com/watch?v=rUXrb80VlDc&t=469s",
+        "startSeconds": 414.0,
+        "endSeconds": 468.0
+       },
+       "next": null
+      }
+     ]
+    },
+    {
+     "id": "bf_burping",
+     "kind": "question",
+     "questionType": "single",
+     "title": "Burping the baby after feeding",
+     "helpText": "",
+     "required": true,
+     "media": [],
+     "options": [
+      {
+       "id": "bf_burping_1",
+       "label": "The mother holds the baby in a sitting position for burping.",
+       "media": [],
+       "verdict": "green",
+       "exclusive": null,
+       "action": {
+        "type": "none",
+        "message": "",
+        "url": "",
+        "startSeconds": null,
+        "endSeconds": null
+       },
+       "next": null
+      },
+      {
+       "id": "bf_burping_2",
+       "label": "The mother holds the baby on her shoulder for burping.",
+       "media": [],
+       "verdict": "red",
+       "exclusive": null,
+       "action": {
+        "type": "youtube",
+        "message": "For burping, hold the baby in a sitting position on the mother’s lap or on the bed. The baby's jaw should be held by the fingers of one of the mother’s hands. Her fingers should be at the front of the baby’s ears. Her wrist should be resting on the chest of the baby. The mother’s other hand should be on the baby's back to support the baby’s back. She should bend the baby forward slightly so that the baby's stomach is gently compressed.",
+        "url": "https://www.youtube.com/watch?v=thc5MYcZwzc&t=38s",
+        "startSeconds": 521.0,
+        "endSeconds": 560.0
+       },
+       "next": null
+      }
+     ]
+    }
+   ],
+   "required": true,
+   "options": [],
+   "media": [],
+   "next": null,
+   "position": {
+    "x": 1820,
+    "y": 120
+   }
+  }
+ }
+}
